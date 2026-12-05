@@ -1,0 +1,435 @@
+﻿cond,view,generator,model,auc
+insta,crop,FLUX.2,p_vlm,0.968454790823212
+insta,crop,FLUX.2,p_legacy,0.4892037786774629
+insta,crop,FLUX.2-klein 부분편집,p_vlm,0.8619736842105263
+insta,crop,FLUX.2-klein 부분편집,p_legacy,0.395
+insta,crop,FLUX.2-klein-4B (캡션),p_vlm,0.981829573934837
+insta,crop,FLUX.2-klein-4B (캡션),p_legacy,0.4141604010025062
+insta,crop,HunyuanImage-3.0,p_vlm,0.9933296783625731
+insta,crop,HunyuanImage-3.0,p_legacy,0.38856907894736836
+insta,crop,Imagen4,p_vlm,0.9851232811759129
+insta,crop,Imagen4,p_legacy,0.5484826932195354
+insta,crop,Midjourney V7,p_vlm,0.920859133126935
+insta,crop,Midjourney V7,p_legacy,0.5481166150670794
+insta,crop,Nano Banana,p_vlm,0.9923245614035088
+insta,crop,Nano Banana,p_legacy,0.4544956140350877
+insta,crop,Nano-Banana-Pro,p_vlm,0.7420212765957447
+insta,crop,Nano-Banana-Pro,p_legacy,0.6602276969018289
+insta,crop,Qwen-Image,p_vlm,0.9905606407322655
+insta,crop,Qwen-Image,p_legacy,0.7057589626239512
+insta,crop,Z-Image,p_vlm,0.9963596491228071
+insta,crop,Z-Image,p_legacy,0.6007456140350877
+insta,crop,Z-Image (H1),p_vlm,0.9591008771929824
+insta,crop,Z-Image (H1),p_legacy,0.483640350877193
+insta,crop,Z-Image (캡션),p_vlm,0.7209429824561404
+insta,crop,Z-Image (캡션),p_legacy,0.48026315789473684
+insta,crop,Z-Image-Turbo,p_vlm,0.8414602683178534
+insta,crop,Z-Image-Turbo,p_legacy,0.42247162022703816
+insta,crop,doubao-seedream-4.0,p_vlm,0.7551939058171745
+insta,crop,doubao-seedream-4.0,p_legacy,0.7126038781163434
+insta,crop,gpt-image-1.5,p_vlm,0.9327270381836945
+insta,crop,gpt-image-1.5,p_legacy,0.5842363261093911
+insta,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.9047149122807019
+insta,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5653508771929825
+insta,full,FLUX.2,p_vlm,0.9868350827254937
+insta,full,FLUX.2,p_legacy,0.5174346201743462
+insta,full,FLUX.2-klein-4B (캡션),p_vlm,0.9992207792207792
+insta,full,FLUX.2-klein-4B (캡션),p_legacy,0.4185714285714286
+insta,full,HunyuanImage-3.0,p_vlm,0.9996103896103897
+insta,full,HunyuanImage-3.0,p_legacy,0.44175324675324673
+insta,full,Imagen4,p_vlm,0.9993350023470505
+insta,full,Imagen4,p_legacy,0.5249569707401033
+insta,full,Midjourney V7,p_vlm,0.8917207792207793
+insta,full,Midjourney V7,p_legacy,0.542922077922078
+insta,full,Nano Banana,p_vlm,0.9974972943722944
+insta,full,Nano Banana,p_legacy,0.5543831168831169
+insta,full,Nano-Banana-Pro,p_vlm,0.8949475182351894
+insta,full,Nano-Banana-Pro,p_legacy,0.6073652375022238
+insta,full,Qwen-Image,p_vlm,1.0
+insta,full,Qwen-Image,p_legacy,0.6590259740259741
+insta,full,Z-Image,p_vlm,0.9981168831168831
+insta,full,Z-Image,p_legacy,0.9468181818181819
+insta,full,Z-Image (H1),p_vlm,0.9739935064935065
+insta,full,Z-Image (H1),p_legacy,0.8811688311688313
+insta,full,Z-Image (캡션),p_vlm,0.8932122564935064
+insta,full,Z-Image (캡션),p_legacy,0.46154626623376627
+insta,full,Z-Image-Turbo,p_vlm,0.9092857142857143
+insta,full,Z-Image-Turbo,p_legacy,0.566948051948052
+insta,full,doubao-seedream-4.0,p_vlm,0.9411196911196912
+insta,full,doubao-seedream-4.0,p_legacy,0.6289048789048789
+insta,full,gpt-image-1.5,p_vlm,0.982987012987013
+insta,full,gpt-image-1.5,p_legacy,0.5884415584415584
+insta,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8926623376623376
+insta,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5529220779220779
+jpeg90,crop,FLUX.2,p_vlm,0.9709741193386053
+jpeg90,crop,FLUX.2,p_legacy,0.5222861250898634
+jpeg90,crop,FLUX.2-klein 부분편집,p_vlm,0.8824927489526265
+jpeg90,crop,FLUX.2-klein 부분편집,p_legacy,0.423155011279407
+jpeg90,crop,FLUX.2-klein-4B (캡션),p_vlm,0.9951602136181574
+jpeg90,crop,FLUX.2-klein-4B (캡션),p_legacy,0.4768858477970628
+jpeg90,crop,HunyuanImage-3.0,p_vlm,0.9975905373831776
+jpeg90,crop,HunyuanImage-3.0,p_legacy,0.4484034267912772
+jpeg90,crop,Imagen4,p_vlm,0.9904016165698409
+jpeg90,crop,Imagen4,p_legacy,0.5855645364991159
+jpeg90,crop,Midjourney V7,p_vlm,0.9050645959318308
+jpeg90,crop,Midjourney V7,p_legacy,0.5384826827927434
+jpeg90,crop,Nano Banana,p_vlm,0.993428738317757
+jpeg90,crop,Nano Banana,p_legacy,0.4929906542056075
+jpeg90,crop,Nano-Banana-Pro,p_vlm,0.6766007158480811
+jpeg90,crop,Nano-Banana-Pro,p_legacy,0.6837840524955259
+jpeg90,crop,Qwen-Image,p_vlm,0.9974603819585535
+jpeg90,crop,Qwen-Image,p_legacy,0.6906745225518082
+jpeg90,crop,Z-Image,p_vlm,0.9980315420560748
+jpeg90,crop,Z-Image,p_legacy,0.6103855140186916
+jpeg90,crop,Z-Image (H1),p_vlm,0.9545560747663552
+jpeg90,crop,Z-Image (H1),p_legacy,0.4546845794392524
+jpeg90,crop,Z-Image (캡션),p_vlm,0.7548919392523364
+jpeg90,crop,Z-Image (캡션),p_legacy,0.502482476635514
+jpeg90,crop,Z-Image-Turbo,p_vlm,0.7932930181418363
+jpeg90,crop,Z-Image-Turbo,p_legacy,0.44282572842221
+jpeg90,crop,doubao-seedream-4.0,p_vlm,0.7517010985407443
+jpeg90,crop,doubao-seedream-4.0,p_legacy,0.732743072634858
+jpeg90,crop,gpt-image-1.5,p_vlm,0.9713441451346894
+jpeg90,crop,gpt-image-1.5,p_legacy,0.5977185266630016
+jpeg90,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8784259162028772
+jpeg90,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.6108106689068571
+jpeg90,full,FLUX.2,p_vlm,0.994741667565527
+jpeg90,full,FLUX.2,p_legacy,0.5066335886096429
+jpeg90,full,FLUX.2-klein-4B (캡션),p_vlm,0.9978550095031224
+jpeg90,full,FLUX.2-klein-4B (캡션),p_legacy,0.3855552538691285
+jpeg90,full,HunyuanImage-3.0,p_vlm,0.9994594263799926
+jpeg90,full,HunyuanImage-3.0,p_legacy,0.45635632981110524
+jpeg90,full,Imagen4,p_vlm,0.9978654776586662
+jpeg90,full,Imagen4,p_legacy,0.541125130443032
+jpeg90,full,Midjourney V7,p_vlm,0.9105630664091517
+jpeg90,full,Midjourney V7,p_legacy,0.5314960629921259
+jpeg90,full,Nano Banana,p_vlm,0.989501312335958
+jpeg90,full,Nano Banana,p_legacy,0.505495406824147
+jpeg90,full,Nano-Banana-Pro,p_vlm,0.8902761298673282
+jpeg90,full,Nano-Banana-Pro,p_legacy,0.6074317765073886
+jpeg90,full,Qwen-Image,p_vlm,0.999595753655793
+jpeg90,full,Qwen-Image,p_legacy,0.6342097862767154
+jpeg90,full,Z-Image,p_vlm,0.9967224409448819
+jpeg90,full,Z-Image,p_legacy,0.9531692913385826
+jpeg90,full,Z-Image (H1),p_vlm,0.9590354330708661
+jpeg90,full,Z-Image (H1),p_legacy,0.8881594488188976
+jpeg90,full,Z-Image (캡션),p_vlm,0.8642347440944881
+jpeg90,full,Z-Image (캡션),p_legacy,0.44697342519685046
+jpeg90,full,Z-Image-Turbo,p_vlm,0.8906554949862038
+jpeg90,full,Z-Image-Turbo,p_legacy,0.5561948987145838
+jpeg90,full,doubao-seedream-4.0,p_vlm,0.9403330495850182
+jpeg90,full,doubao-seedream-4.0,p_legacy,0.5927856990849117
+jpeg90,full,gpt-image-1.5,p_vlm,0.988278453829635
+jpeg90,full,gpt-image-1.5,p_legacy,0.5655273204485803
+jpeg90,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.9117618110236221
+jpeg90,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5805314960629921
+kakao,crop,FLUX.2,p_vlm,0.9256072874493928
+kakao,crop,FLUX.2,p_legacy,0.5239541160593792
+kakao,crop,FLUX.2-klein 부분편집,p_vlm,0.8419517543859648
+kakao,crop,FLUX.2-klein 부분편집,p_legacy,0.4078947368421053
+kakao,crop,FLUX.2-klein-4B (캡션),p_vlm,0.9592731829573935
+kakao,crop,FLUX.2-klein-4B (캡션),p_legacy,0.4168233082706767
+kakao,crop,HunyuanImage-3.0,p_vlm,0.9929184941520468
+kakao,crop,HunyuanImage-3.0,p_legacy,0.37271564327485374
+kakao,crop,Imagen4,p_vlm,0.9697131341868185
+kakao,crop,Imagen4,p_legacy,0.5470602181128497
+kakao,crop,Midjourney V7,p_vlm,0.9066692466460269
+kakao,crop,Midjourney V7,p_legacy,0.5768833849329206
+kakao,crop,Nano Banana,p_vlm,0.965734649122807
+kakao,crop,Nano Banana,p_legacy,0.4632675438596492
+kakao,crop,Nano-Banana-Pro,p_vlm,0.7135591638671146
+kakao,crop,Nano-Banana-Pro,p_legacy,0.6514557670772676
+kakao,crop,Qwen-Image,p_vlm,0.9927536231884058
+kakao,crop,Qwen-Image,p_legacy,0.721395881006865
+kakao,crop,Z-Image,p_vlm,0.997171052631579
+kakao,crop,Z-Image,p_legacy,0.613859649122807
+kakao,crop,Z-Image (H1),p_vlm,0.9522807017543858
+kakao,crop,Z-Image (H1),p_legacy,0.505219298245614
+kakao,crop,Z-Image (캡션),p_vlm,0.7849506578947368
+kakao,crop,Z-Image (캡션),p_legacy,0.5331688596491229
+kakao,crop,Z-Image-Turbo,p_vlm,0.8411377708978328
+kakao,crop,Z-Image-Turbo,p_legacy,0.42195562435500517
+kakao,crop,doubao-seedream-4.0,p_vlm,0.7559248999692213
+kakao,crop,doubao-seedream-4.0,p_legacy,0.7312249923053247
+kakao,crop,gpt-image-1.5,p_vlm,0.90421826625387
+kakao,crop,gpt-image-1.5,p_legacy,0.5829463364293086
+kakao,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8930701754385965
+kakao,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5773684210526315
+kakao,full,FLUX.2,p_vlm,0.9753157801103006
+kakao,full,FLUX.2,p_legacy,0.5415406511296922
+kakao,full,FLUX.2-klein-4B (캡션),p_vlm,0.9896103896103896
+kakao,full,FLUX.2-klein-4B (캡션),p_legacy,0.4215584415584415
+kakao,full,HunyuanImage-3.0,p_vlm,0.9983116883116883
+kakao,full,HunyuanImage-3.0,p_legacy,0.43077922077922076
+kakao,full,Imagen4,p_vlm,0.9971835393522142
+kakao,full,Imagen4,p_legacy,0.5740103270223753
+kakao,full,Midjourney V7,p_vlm,0.8501948051948052
+kakao,full,Midjourney V7,p_legacy,0.5691558441558442
+kakao,full,Nano Banana,p_vlm,0.9825487012987013
+kakao,full,Nano Banana,p_legacy,0.6193181818181819
+kakao,full,Nano-Banana-Pro,p_vlm,0.8450453655933108
+kakao,full,Nano-Banana-Pro,p_legacy,0.6197295854830102
+kakao,full,Qwen-Image,p_vlm,0.9997402597402598
+kakao,full,Qwen-Image,p_legacy,0.6746753246753248
+kakao,full,Z-Image,p_vlm,0.9928896103896104
+kakao,full,Z-Image,p_legacy,0.9401298701298701
+kakao,full,Z-Image (H1),p_vlm,0.9701623376623376
+kakao,full,Z-Image (H1),p_legacy,0.872077922077922
+kakao,full,Z-Image (캡션),p_vlm,0.8309151785714286
+kakao,full,Z-Image (캡션),p_legacy,0.4746347402597403
+kakao,full,Z-Image-Turbo,p_vlm,0.9023701298701299
+kakao,full,Z-Image-Turbo,p_legacy,0.5359090909090909
+kakao,full,doubao-seedream-4.0,p_vlm,0.9403299403299404
+kakao,full,doubao-seedream-4.0,p_legacy,0.6473323973323973
+kakao,full,gpt-image-1.5,p_vlm,0.9765584415584416
+kakao,full,gpt-image-1.5,p_legacy,0.5774025974025976
+kakao,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.9042857142857142
+kakao,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5681818181818181
+multihop,crop,FLUX.2,p_vlm,0.9251012145748988
+multihop,crop,FLUX.2,p_legacy,0.5003373819163293
+multihop,crop,FLUX.2-klein 부분편집,p_vlm,0.8513815789473684
+multihop,crop,FLUX.2-klein 부분편집,p_legacy,0.4024122807017544
+multihop,crop,FLUX.2-klein-4B (캡션),p_vlm,0.9667136591478697
+multihop,crop,FLUX.2-klein-4B (캡션),p_legacy,0.41157581453634084
+multihop,crop,HunyuanImage-3.0,p_vlm,0.9845577485380117
+multihop,crop,HunyuanImage-3.0,p_legacy,0.38514254385964913
+multihop,crop,Imagen4,p_vlm,0.9717283072546231
+multihop,crop,Imagen4,p_legacy,0.5501422475106685
+multihop,crop,Midjourney V7,p_vlm,0.8953818369453044
+multihop,crop,Midjourney V7,p_legacy,0.5548245614035088
+multihop,crop,Nano Banana,p_vlm,0.9950657894736842
+multihop,crop,Nano Banana,p_legacy,0.45504385964912286
+multihop,crop,Nano-Banana-Pro,p_vlm,0.7133258678611423
+multihop,crop,Nano-Banana-Pro,p_legacy,0.6544419559537141
+multihop,crop,Qwen-Image,p_vlm,0.9799771167048055
+multihop,crop,Qwen-Image,p_legacy,0.7297864225781846
+multihop,crop,Z-Image,p_vlm,0.9932236842105263
+multihop,crop,Z-Image,p_legacy,0.6436622807017542
+multihop,crop,Z-Image (H1),p_vlm,0.9283333333333332
+multihop,crop,Z-Image (H1),p_legacy,0.5173684210526316
+multihop,crop,Z-Image (캡션),p_vlm,0.7293037280701754
+multihop,crop,Z-Image (캡션),p_legacy,0.49424342105263164
+multihop,crop,Z-Image-Turbo,p_vlm,0.8327528379772962
+multihop,crop,Z-Image-Turbo,p_legacy,0.43408152734778127
+multihop,crop,doubao-seedream-4.0,p_vlm,0.7099107417666976
+multihop,crop,doubao-seedream-4.0,p_legacy,0.7281471221914434
+multihop,crop,gpt-image-1.5,p_vlm,0.9215041279669762
+multihop,crop,gpt-image-1.5,p_legacy,0.6035861713106294
+multihop,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8867543859649123
+multihop,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5759649122807018
+multihop,full,FLUX.2,p_vlm,0.969756271126134
+multihop,full,FLUX.2,p_legacy,0.5411848425547056
+multihop,full,FLUX.2-klein-4B (캡션),p_vlm,0.9737987012987013
+multihop,full,FLUX.2-klein-4B (캡션),p_legacy,0.4112337662337663
+multihop,full,HunyuanImage-3.0,p_vlm,0.9911038961038963
+multihop,full,HunyuanImage-3.0,p_legacy,0.4331168831168831
+multihop,full,Imagen4,p_vlm,0.9969097167892349
+multihop,full,Imagen4,p_legacy,0.5585980284775466
+multihop,full,Midjourney V7,p_vlm,0.8416883116883118
+multihop,full,Midjourney V7,p_legacy,0.5408441558441558
+multihop,full,Nano Banana,p_vlm,0.9815340909090909
+multihop,full,Nano Banana,p_legacy,0.5849567099567098
+multihop,full,Nano-Banana-Pro,p_vlm,0.8494040206368971
+multihop,full,Nano-Banana-Pro,p_legacy,0.5818359722469312
+multihop,full,Qwen-Image,p_vlm,0.9992857142857143
+multihop,full,Qwen-Image,p_legacy,0.6776623376623377
+multihop,full,Z-Image,p_vlm,0.9968181818181819
+multihop,full,Z-Image,p_legacy,0.9242532467532467
+multihop,full,Z-Image (H1),p_vlm,0.9644805194805195
+multihop,full,Z-Image (H1),p_legacy,0.8557142857142856
+multihop,full,Z-Image (캡션),p_vlm,0.8239650974025974
+multihop,full,Z-Image (캡션),p_legacy,0.4421672077922078
+multihop,full,Z-Image-Turbo,p_vlm,0.8957792207792208
+multihop,full,Z-Image-Turbo,p_legacy,0.5492207792207792
+multihop,full,doubao-seedream-4.0,p_vlm,0.9232186732186731
+multihop,full,doubao-seedream-4.0,p_legacy,0.6445243945243946
+multihop,full,gpt-image-1.5,p_vlm,0.9702922077922078
+multihop,full,gpt-image-1.5,p_legacy,0.5694805194805194
+multihop,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8924675324675325
+multihop,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5335714285714286
+phoneedit,crop,FLUX.2,p_vlm,0.8923751686909582
+phoneedit,crop,FLUX.2,p_legacy,0.5431848852901484
+phoneedit,crop,FLUX.2-klein 부분편집,p_vlm,0.8509649122807018
+phoneedit,crop,FLUX.2-klein 부분편집,p_legacy,0.4202412280701754
+phoneedit,crop,FLUX.2-klein-4B (캡션),p_vlm,0.9816729323308271
+phoneedit,crop,FLUX.2-klein-4B (캡션),p_legacy,0.46616541353383456
+phoneedit,crop,HunyuanImage-3.0,p_vlm,0.9875045687134503
+phoneedit,crop,HunyuanImage-3.0,p_legacy,0.40529057017543857
+phoneedit,crop,Imagen4,p_vlm,0.9707207207207208
+phoneedit,crop,Imagen4,p_legacy,0.5484826932195354
+phoneedit,crop,Midjourney V7,p_vlm,0.8163054695562435
+phoneedit,crop,Midjourney V7,p_legacy,0.5504385964912281
+phoneedit,crop,Nano Banana,p_vlm,0.987390350877193
+phoneedit,crop,Nano Banana,p_legacy,0.4857456140350877
+phoneedit,crop,Nano-Banana-Pro,p_vlm,0.4602930197835013
+phoneedit,crop,Nano-Banana-Pro,p_legacy,0.6566815976110489
+phoneedit,crop,Qwen-Image,p_vlm,0.9687261632341724
+phoneedit,crop,Qwen-Image,p_legacy,0.7107170099160945
+phoneedit,crop,Z-Image,p_vlm,0.9929385964912281
+phoneedit,crop,Z-Image,p_legacy,0.5283771929824561
+phoneedit,crop,Z-Image (H1),p_vlm,0.8409210526315789
+phoneedit,crop,Z-Image (H1),p_legacy,0.5185087719298245
+phoneedit,crop,Z-Image (캡션),p_vlm,0.6461074561403508
+phoneedit,crop,Z-Image (캡션),p_legacy,0.5137061403508772
+phoneedit,crop,Z-Image-Turbo,p_vlm,0.8095330237358102
+phoneedit,crop,Z-Image-Turbo,p_legacy,0.4607843137254902
+phoneedit,crop,doubao-seedream-4.0,p_vlm,0.5369344413665743
+phoneedit,crop,doubao-seedream-4.0,p_legacy,0.7076792859341335
+phoneedit,crop,gpt-image-1.5,p_vlm,0.9013802889576884
+phoneedit,crop,gpt-image-1.5,p_legacy,0.5989422084623323
+phoneedit,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8188157894736842
+phoneedit,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.6064473684210526
+phoneedit,full,FLUX.2,p_vlm,0.9444049101583348
+phoneedit,full,FLUX.2,p_legacy,0.5096957836683864
+phoneedit,full,FLUX.2-klein-4B (캡션),p_vlm,0.9919805194805195
+phoneedit,full,FLUX.2-klein-4B (캡션),p_legacy,0.3748051948051948
+phoneedit,full,HunyuanImage-3.0,p_vlm,0.9918506493506495
+phoneedit,full,HunyuanImage-3.0,p_legacy,0.4864935064935065
+phoneedit,full,Imagen4,p_vlm,0.9909247379126896
+phoneedit,full,Imagen4,p_legacy,0.5167422938507277
+phoneedit,full,Midjourney V7,p_vlm,0.7200649350649351
+phoneedit,full,Midjourney V7,p_legacy,0.4893506493506493
+phoneedit,full,Nano Banana,p_vlm,0.9851190476190476
+phoneedit,full,Nano Banana,p_legacy,0.5068993506493507
+phoneedit,full,Nano-Banana-Pro,p_vlm,0.6897349226116349
+phoneedit,full,Nano-Banana-Pro,p_legacy,0.5766767479096245
+phoneedit,full,Qwen-Image,p_vlm,0.9939935064935065
+phoneedit,full,Qwen-Image,p_legacy,0.6339610389610388
+phoneedit,full,Z-Image,p_vlm,0.9836688311688313
+phoneedit,full,Z-Image,p_legacy,0.935064935064935
+phoneedit,full,Z-Image (H1),p_vlm,0.7941883116883117
+phoneedit,full,Z-Image (H1),p_legacy,0.8824025974025974
+phoneedit,full,Z-Image (캡션),p_vlm,0.7124594155844156
+phoneedit,full,Z-Image (캡션),p_legacy,0.44115259740259744
+phoneedit,full,Z-Image-Turbo,p_vlm,0.9101298701298702
+phoneedit,full,Z-Image-Turbo,p_legacy,0.5163636363636364
+phoneedit,full,doubao-seedream-4.0,p_vlm,0.8488065988065987
+phoneedit,full,doubao-seedream-4.0,p_legacy,0.5658125658125658
+phoneedit,full,gpt-image-1.5,p_vlm,0.9214285714285714
+phoneedit,full,gpt-image-1.5,p_legacy,0.5292207792207793
+phoneedit,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8024025974025975
+phoneedit,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5273376623376624
+raw,crop,FLUX.2,p_vlm,0.9779834651329978
+raw,crop,FLUX.2,p_legacy,0.5230050323508268
+raw,crop,FLUX.2-klein 부분편집,p_vlm,0.8876248791492103
+raw,crop,FLUX.2-klein 부분편집,p_legacy,0.42447631324524654
+raw,crop,FLUX.2-klein-4B (캡션),p_vlm,0.9971628838451269
+raw,crop,FLUX.2-klein-4B (캡션),p_legacy,0.49240654205607476
+raw,crop,HunyuanImage-3.0,p_vlm,0.9974688473520249
+raw,crop,HunyuanImage-3.0,p_legacy,0.4596475856697819
+raw,crop,Imagen4,p_vlm,0.9918224299065421
+raw,crop,Imagen4,p_legacy,0.5701566052033342
+raw,crop,Midjourney V7,p_vlm,0.9002542605827376
+raw,crop,Midjourney V7,p_legacy,0.5349092908191315
+raw,crop,Nano Banana,p_vlm,0.9938668224299065
+raw,crop,Nano Banana,p_legacy,0.5067172897196262
+raw,crop,Nano-Banana-Pro,p_vlm,0.7217389142970769
+raw,crop,Nano-Banana-Pro,p_legacy,0.6876118512626764
+raw,crop,Qwen-Image,p_vlm,0.9982730597318163
+raw,crop,Qwen-Image,p_legacy,0.6653799268590004
+raw,crop,Z-Image,p_vlm,0.9979380841121495
+raw,crop,Z-Image,p_legacy,0.5648247663551402
+raw,crop,Z-Image (H1),p_vlm,0.9732418224299065
+raw,crop,Z-Image (H1),p_legacy,0.42821261682242995
+raw,crop,Z-Image (캡션),p_vlm,0.8133031542056075
+raw,crop,Z-Image (캡션),p_legacy,0.505695093457944
+raw,crop,Z-Image-Turbo,p_vlm,0.8079989004947772
+raw,crop,Z-Image-Turbo,p_legacy,0.4459180868609126
+raw,crop,doubao-seedream-4.0,p_vlm,0.7469462206919166
+raw,crop,doubao-seedream-4.0,p_legacy,0.7245450073782587
+raw,crop,gpt-image-1.5,p_vlm,0.9712410665200659
+raw,crop,gpt-image-1.5,p_legacy,0.5910527762506872
+raw,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.8846345689383597
+raw,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.6124251811403969
+raw,full,FLUX.2,p_vlm,0.9951191888685147
+raw,full,FLUX.2,p_legacy,0.45949735735087904
+raw,full,FLUX.2-klein-4B (캡션),p_vlm,0.9980314960629921
+raw,full,FLUX.2-klein-4B (캡션),p_legacy,0.3686396959000814
+raw,full,HunyuanImage-3.0,p_vlm,0.9988066582350782
+raw,full,HunyuanImage-3.0,p_legacy,0.35936926277997633
+raw,full,Imagen4,p_vlm,0.9973674224456882
+raw,full,Imagen4,p_legacy,0.4940707712740726
+raw,full,Midjourney V7,p_vlm,0.9175456841479721
+raw,full,Midjourney V7,p_legacy,0.5364358936265042
+raw,full,Nano Banana,p_vlm,0.9854822834645669
+raw,full,Nano Banana,p_legacy,0.4672736220472441
+raw,full,Nano-Banana-Pro,p_vlm,0.8903030956746845
+raw,full,Nano-Banana-Pro,p_legacy,0.611045194693129
+raw,full,Qwen-Image,p_vlm,0.999578177727784
+raw,full,Qwen-Image,p_legacy,0.5867547806524184
+raw,full,Z-Image,p_vlm,0.9977657480314961
+raw,full,Z-Image,p_legacy,0.9461220472440945
+raw,full,Z-Image (H1),p_vlm,0.9605610236220472
+raw,full,Z-Image (H1),p_legacy,0.8689370078740158
+raw,full,Z-Image (캡션),p_vlm,0.9017593503937009
+raw,full,Z-Image (캡션),p_legacy,0.4352854330708661
+raw,full,Z-Image-Turbo,p_vlm,0.8857594723736456
+raw,full,Z-Image-Turbo,p_legacy,0.5640689144626153
+raw,full,doubao-seedream-4.0,p_vlm,0.9404128537986806
+raw,full,doubao-seedream-4.0,p_legacy,0.57858054905299
+raw,full,gpt-image-1.5,p_vlm,0.9874135051300406
+raw,full,gpt-image-1.5,p_legacy,0.49388570746838456
+raw,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.9224409448818898
+raw,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5780610236220473
+screenshot,crop,FLUX.2,p_vlm,0.9375843454790823
+screenshot,crop,FLUX.2,p_legacy,0.47435897435897434
+screenshot,crop,FLUX.2-klein 부분편집,p_vlm,0.8579166666666667
+screenshot,crop,FLUX.2-klein 부분편집,p_legacy,0.3953070175438596
+screenshot,crop,FLUX.2-klein-4B (캡션),p_vlm,0.9853540100250626
+screenshot,crop,FLUX.2-klein-4B (캡션),p_legacy,0.4348370927318295
+screenshot,crop,HunyuanImage-3.0,p_vlm,0.9944718567251463
+screenshot,crop,HunyuanImage-3.0,p_legacy,0.4025721856725146
+screenshot,crop,Imagen4,p_vlm,0.9902204836415363
+screenshot,crop,Imagen4,p_legacy,0.5515647226173543
+screenshot,crop,Midjourney V7,p_vlm,0.9194401444788441
+screenshot,crop,Midjourney V7,p_legacy,0.5429566563467492
+screenshot,crop,Nano Banana,p_vlm,0.9915021929824561
+screenshot,crop,Nano Banana,p_legacy,0.4769736842105263
+screenshot,crop,Nano-Banana-Pro,p_vlm,0.7162653975363942
+screenshot,crop,Nano-Banana-Pro,p_legacy,0.6614408361328854
+screenshot,crop,Qwen-Image,p_vlm,0.9941838291380625
+screenshot,crop,Qwen-Image,p_legacy,0.7151029748283753
+screenshot,crop,Z-Image,p_vlm,0.9955482456140351
+screenshot,crop,Z-Image,p_legacy,0.5889912280701755
+screenshot,crop,Z-Image (H1),p_vlm,0.969561403508772
+screenshot,crop,Z-Image (H1),p_legacy,0.48
+screenshot,crop,Z-Image (캡션),p_vlm,0.8153782894736842
+screenshot,crop,Z-Image (캡션),p_legacy,0.5074013157894737
+screenshot,crop,Z-Image-Turbo,p_vlm,0.8262383900928792
+screenshot,crop,Z-Image-Turbo,p_legacy,0.43446852425180593
+screenshot,crop,doubao-seedream-4.0,p_vlm,0.7558864265927978
+screenshot,crop,doubao-seedream-4.0,p_legacy,0.711449676823638
+screenshot,crop,gpt-image-1.5,p_vlm,0.9464654282765739
+screenshot,crop,gpt-image-1.5,p_legacy,0.5817853457172343
+screenshot,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.9064035087719298
+screenshot,crop,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5678508771929824
+screenshot,full,FLUX.2,p_vlm,0.9949742038783135
+screenshot,full,FLUX.2,p_legacy,0.49475182351894675
+screenshot,full,FLUX.2-klein-4B (캡션),p_vlm,0.9957467532467532
+screenshot,full,FLUX.2-klein-4B (캡션),p_legacy,0.4027272727272727
+screenshot,full,HunyuanImage-3.0,p_vlm,0.9991558441558441
+screenshot,full,HunyuanImage-3.0,p_legacy,0.4685714285714286
+screenshot,full,Imagen4,p_vlm,0.9980441245501486
+screenshot,full,Imagen4,p_legacy,0.5464716006884682
+screenshot,full,Midjourney V7,p_vlm,0.8799350649350649
+screenshot,full,Midjourney V7,p_legacy,0.5263311688311688
+screenshot,full,Nano Banana,p_vlm,0.9947916666666666
+screenshot,full,Nano Banana,p_legacy,0.5239448051948052
+screenshot,full,Nano-Banana-Pro,p_vlm,0.8710638676392102
+screenshot,full,Nano-Banana-Pro,p_legacy,0.5832592065468778
+screenshot,full,Qwen-Image,p_vlm,0.999935064935065
+screenshot,full,Qwen-Image,p_legacy,0.637012987012987
+screenshot,full,Z-Image,p_vlm,0.9993181818181818
+screenshot,full,Z-Image,p_legacy,0.9235064935064935
+screenshot,full,Z-Image (H1),p_vlm,0.9697077922077922
+screenshot,full,Z-Image (H1),p_legacy,0.8601948051948052
+screenshot,full,Z-Image (캡션),p_vlm,0.8561789772727273
+screenshot,full,Z-Image (캡션),p_legacy,0.4492694805194805
+screenshot,full,Z-Image-Turbo,p_vlm,0.9010064935064935
+screenshot,full,Z-Image-Turbo,p_legacy,0.5435064935064935
+screenshot,full,doubao-seedream-4.0,p_vlm,0.9451561951561952
+screenshot,full,doubao-seedream-4.0,p_legacy,0.5961740961740961
+screenshot,full,gpt-image-1.5,p_vlm,0.9858766233766234
+screenshot,full,gpt-image-1.5,p_legacy,0.5383766233766233
+screenshot,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_vlm,0.9022402597402598
+screenshot,full,julien 혼합(MJ·DALL-E·SD·NanoBananaPro),p_legacy,0.5476623376623376

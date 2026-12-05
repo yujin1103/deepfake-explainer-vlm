@@ -1,0 +1,34 @@
+{
+  "tag": "v6",
+  "abstain_band": [
+    0.5,
+    0.5
+  ],
+  "val_auc": 0.996225,
+  "explain": {
+    "json_ok": 1.0,
+    "real_evidence_hallucination": 0.0,
+    "real_false_accusation_with_evidence": 0.0,
+    "h2_partial_type": 0.5517241379310345,
+    "h2_region_ok": 0.5103448275862069,
+    "h2_iou_mean": 0.43393434459756125,
+    "h2_iou@0.5": 0.5103448275862069,
+    "full_synth_type": 0.825
+  },
+  "calib": {
+    "band_val_only": [
+      0.5,
+      0.5
+    ],
+    "n_calib": 123,
+    "calib_sources": [
+      "treasure_calib_LongCat-Image"
+    ],
+    "calib_fake_rate@0.5": 0.959349593495935,
+    "mix": "real 50% / 학습 출처 fake 25% / 보정셋 fake 25% (가중)"
+  },
+  "auc_crop_jpeg90_vlm": 0.9183685493701748,
+  "auc_crop_jpeg90_legacy": 0.5420967086550182,
+  "auc_full_jpeg90_vlm": 0.9599139049926451,
+  "auc_full_jpeg90_legacy": 0.6145193389287879
+}

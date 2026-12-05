@@ -1,0 +1,25 @@
+{
+ "adapter": "outputs/train/v6/adapter",
+ "real_below": 0.5,
+ "ai_from": 0.68,
+ "rule": "P(AI) < 0.5 실제 사진 / 0.5 <= P(AI) < 0.68 판단 보류 / P(AI) >= 0.68 AI 생성",
+ "basis": "ai_from = val real P(AI) 의 98% 분위수 (val 400장, test 미사용)",
+ "val_real": {
+  "ai": 0.02,
+  "abstain": 0.02,
+  "real": 0.96
+ },
+ "val_fake": {
+  "ai": 0.975,
+  "abstain": 0.005,
+  "real": 0.02
+ },
+ "calib_fake": {
+  "ai": 0.935,
+  "abstain": 0.0244,
+  "real": 0.0407
+ },
+ "calib_sources": [
+  "treasure_calib_LongCat-Image"
+ ]
+}

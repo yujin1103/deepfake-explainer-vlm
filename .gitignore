@@ -1,0 +1,25 @@
+# 비밀값·대용량·실존 인물 사진은 올리지 않는다
+.env
+data/
+hf_cache/
+comfy/models/
+comfy/input/
+release/
+__pycache__/
+*.pth
+*.safetensors
+*.log
+
+# outputs 는 발표에 쓰는 작은 결과만 (그림·표·요약·데모 렌더)
+outputs/*
+!outputs/report_v6/
+!outputs/report_compare/
+!outputs/demo_vetted/
+!outputs/summaries/
+
+# 사용자 테스트 사진 (실존 인물 포함 가능) — 올리지 않음
+/*.jpg
+/*.jpeg
+/*.png
+/*.heic
+KakaoTalk_*

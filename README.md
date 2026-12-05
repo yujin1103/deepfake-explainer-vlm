@@ -1,0 +1,81 @@
+# Deepfake Explainer VLM
+
+> 컴퓨터비전 및 시각지능 기말 프로젝트 · 제출 2026-12-09
+
+"이 사진은 AI 생성인가?"에 **판정 + 근거(부위·위치) + 설명**으로 답하는 VLM 을 QLoRA 로 학습한다.
+근거가 없으면 지어내지 않고, 애매하면 **판단 보류**한다. 설계 상세: [docs/design_vlm.md](docs/design_vlm.md)
+
+## 연구 질문
+1. 예전 탐지기(ViT)는 실제로 무엇을 보고 판정했나? → [docs/results_vit_repro.md](docs/results_vit_repro.md) (답: 좁은 real 분포 암기 + 해상도 지름길)
+2. 오픈 생성기로 학습한 탐지기가 **상용·최신 생성기**(GPT-image-1.5, Imagen4, Nano Banana Pro, Midjourney v7 …)에도 통하나?
+3. SNS(인스타·메신저·캡처) 세탁 후에도 구분되나?
+4. VLM 의 설명은 근거에 기반하나, 지어낸 것인가?
+
+## 사용 모델 / 데이터 / 코드 (링크)
+| 구분 | 이름 | 링크 |
+|---|---|---|
+| Foundation VLM | Qwen3-VL-8B-Instruct (QLoRA 학습) | https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct |
+| Teacher / 필터 | Qwen3-VL-4B-Instruct | https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct |
+| 생성 (H1/H2) | FLUX.2-klein-4B, Z-Image (ComfyUI 패키징) | https://huggingface.co/Comfy-Org/flux2-klein-4B , https://huggingface.co/Comfy-Org/z_image |
+| 생성 엔진 | ComfyUI | https://github.com/comfyanonymous/ComfyUI |
+| 얼굴 검출 | facenet-pytorch MTCNN | https://github.com/timesler/facenet-pytorch |
+| LoRA | PEFT / bitsandbytes | https://github.com/huggingface/peft , https://github.com/bitsandbytes-foundation/bitsandbytes |
+| 상용 생성기 테스트 | Treasure (ICML 2026, CC-BY-NC-4.0) | https://huggingface.co/datasets/ThreeLiu/Treasure |
+| real 웹 사진 | CC12M 2MP 실사 (URL 목록 → 인물만 수집) | https://huggingface.co/datasets/opendiffusionai/cc12m-2mp-realistic |
+| 공개 평가셋 | midjourney-dalle-sd-nanobananapro (MIT) | https://huggingface.co/datasets/julienlucas/midjourney-dalle-sd-nanobananapro-dataset |
+| 기존 탐지기 | ViT-B/16 + SRM + FFT (2026-03 캡스톤) | torchvision vit_b_16 |
+| 자체 생성 데이터 | Deepfake_Capstone (SDXL 3종, FLUX.2-klein-4B, Z-Image, 2026-03) | 직접 생성 |
+| 외부 테스트 (이미지) | OpenFake v2 / v2.1 (최신 생성기·레딧 실사용·2026-11 추가분, CC-BY-NC-4.0) | https://huggingface.co/datasets/ComplexDataLab/OpenFake |
+| 외부 테스트 (AI 동영상) | ShareVeo3 (Veo 3, CC-BY-NC-4.0) | https://huggingface.co/datasets/WenhaoWang/ShareVeo3 |
+| 외부 테스트 (실제 동영상) | Ivy-Fake 동영상 테스트 (Kinetics-400 · MSR-VTT, Apache-2.0) | https://huggingface.co/datasets/AI-Safeguard/Ivy-Fake |
+
+## 최종 모델
+- **v6** (`outputs/train/v6/adapter`, LoRA 가중치는 데이터셋 링크에 포함) — v4 데이터 + 같은 회사의 구세대 상용 3종.
+- 판정 규칙 `configs/operating_point.json`: P(AI) 0.5 미만 실제 / 0.5~0.68 판단 보류 / 0.68 이상 AI.
+  0.68 = val 실제 사진 98% 분위수 (테스트 미사용, `src/vlm/operating_point.py`).
+- 테스트 3,652장 (처음 보는 상용 6종·오픈 4종 포함) JPEG 90: AUC 0.935, AI 탐지 78% / 실제 오판 2.2%.
+  보정앱 편집 실제 사진 오판 4.2% (보류 11.3%), 뷰티앱식 보정 1.8% (보류 4.5%).
+
+## 파이프라인
+```
+[R]  src/eval/vit_failure_repro.py   기존 ViT 실패 재현 (암기·해상도 지름길)
+[D]  src/data/preprocess_faces.py    동일 절차 얼굴 정규화 (확대 금지)
+     src/data/download_treasure.py   상용/최신 생성기 (화풍 라벨로 실사만, 429 백오프)
+     src/data/crawl_cc12m.py         real 웹 인물 사진 (WD14 태그 필터)
+     src/data/sns.py                 SNS 세탁 시뮬레이션 + 실제 왕복 파일 분석(JPEG 품질 추정)
+[G]  src/gen/generate_h1.py          H1 고품질 일상 사진 (ComfyUI API; klein=학습, Z-Image=테스트)
+     src/gen/generate_h2.py          H2 부분 편집 (마스크 → 정답 bbox, 마스크 밖 원본 픽셀)
+     src/vlm/filter_adults.py        H2 원본에서 미성년자 제외
+[V]  src/vlm/build_pool.py           뷰 통일(crop 384 / full 768) + 출처별 분할
+     src/vlm/teacher_checklist.py    teacher 결함 체크리스트 + 항목 신뢰도(환각률) 검증
+     src/vlm/sft_data.py             정답 JSON 타깃, 증강, 토큰화(판정 토큰 가중)
+     src/vlm/train_qlora.py          Qwen3-VL QLoRA
+     src/vlm/evaluate.py             3모델 × 6조건 평가, 보류, 설명 품질
+     src/vlm/explain.py              데모 (발표 영상용, bbox 렌더)
+     src/vlm/report.py               결과 그림/표 (발표용, 실제 인물 편집본은 블러)
+     src/vlm/report_compare.py       QLoRA 버전 비교 (v1 -> v2 -> v3, 같은 테스트 이미지)
+[v2] src/gen/generate_h1.py --prompt-source cc12m   real 웹 사진 캡션 프롬프트 fake (내용 지름길 제거)
+[v3] src/gen/vae_recon.py            VAE 정렬 쌍 (real 뷰 -> VAE 인코딩·디코딩, 내용 같고 디코더 흔적만 다름)
+     src/data/download_treasure.py --skip-first / --inspect-styles   학습용 다른 오픈 생성기
+[O]  src/vlm/operating_point.py      최종 판정 규칙 (val 실제 사진 98% 분위수, 테스트 미사용) -> configs/operating_point.json
+     src/vlm/pick_demo.py            데모용 테스트 이미지 고르기 (기능별 대표 예시 + seed 고정 무작위)
+     src/vlm/explain.py              데모: 이미지·동영상 -> 판정·근거 bbox·설명 그림 (학습 뷰와 같은 전처리)
+[X]  src/data/download_openfake.py   외부 테스트 OpenFake (원본 바이트 그대로)
+     src/vlm/eval_external.py        외부·최신 생성기 평가 (생성기 계열 표시, '진짜 같은 AI 사진' 부분집합)
+     src/vlm/eval_beauty.py          뷰티앱 보정 조건 (턱 깎기·눈 키우기·피부 보정·화이트닝, src/data/sns.py op_beauty)
+     src/vlm/eval_video.py           동영상: 프레임 8장 -> 학습 뷰 -> P(AI) 평균
+scripts/phase_*.sh                   단계 실행 묶음 (a: 성인 필터 / b_*: smoke·teacher / c: v1 학습·평가 / d: v2 / e: v3 / f: v4 / g: v5 / h: v6)
+scripts/demo_v6.sh, eval_beauty.sh   데모 렌더 / 뷰티앱 조건 평가
+scripts/dl_external.sh, dl_latest.sh, dl_video_real.sh, gpu_queue.sh   외부 데이터 다운로드 -> GPU 평가 순서대로
+```
+
+## 실행 환경
+```powershell
+cd E:\Cv_project
+copy .env.example .env        # HF_TOKEN
+docker compose build
+docker compose up -d comfyui   # 생성 서버 (Forge 모델 재사용, --disable-metadata --disable-mmap)
+docker compose run --rm cv bash
+```
+결과: [docs/results_vlm.md](docs/results_vlm.md) · 문제/해결 기록: [docs/troubleshooting.md](docs/troubleshooting.md) ·
+**코드 안내서 (처음 읽을 때): [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md)**

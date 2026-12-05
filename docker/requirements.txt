@@ -1,0 +1,19 @@
+# VLM / LoRA
+transformers==4.57.1
+peft>=0.17.0
+accelerate>=1.10.0
+bitsandbytes>=0.46.0
+qwen-vl-utils>=0.0.14
+datasets>=3.0.0
+huggingface_hub>=0.34.0
+
+# 이미지 처리 / 분석
+opencv-python-headless>=4.10
+pillow>=10.0
+numpy<2.3
+pandas>=2.2
+scikit-learn>=1.5
+matplotlib>=3.9
+tqdm>=4.66
+timm>=1.0
+tabulate>=0.9          # pandas.to_markdown
