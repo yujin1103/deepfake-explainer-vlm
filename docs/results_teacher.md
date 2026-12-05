@@ -3,7 +3,7 @@
 > 2026-11-26 · `src/vlm/teacher_checklist.py` · 원자료 `data/manifests/teacher*.jsonl`, `teacher_stats.json` · 그림 `outputs/report/fig_teacher.png`
 
 ## 설정
-- 대상: 학습에 실제로 뽑히는 전체 생성 fake 2,076장(캡스톤 SDXL·klein, H1 klein / 크롭·전체) + 학습 split real 900장
+- 대상: 학습에 실제로 뽑히는 전체 생성 fake 2,076장(이전 프로젝트 SDXL·klein, H1 klein / 크롭·전체) + 학습 split real 900장
 - 질문: 정답(진짜/가짜)을 **알려주지 않고** 8개 결함 항목별로 yes/no/na 만 JSON 으로 받음 (파싱 성공 100%)
 - 채택 기준: real 에서 '예' 비율(= teacher 환각률) ≤ 5%, fake/real 배수 ≥ 3, fake '예' ≥ 2%
 

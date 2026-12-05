@@ -190,7 +190,7 @@ def main() -> None:
         ("capstone_crop", lambda: from_processed(v1, "fake", "capstone", "capstone", zimage_test,
                                                  {"Forge-v4(SDXL계열)": 700, "Forge-v5(SDXL계열)": 300},
                                                  400, args.seed)),
-        # 캡스톤 원본(768x1024) 전체 장면: 학습용(Z-Image 제외, 표본 1500) / 테스트용 Z-Image 전량을 분리
+        # 이전 프로젝트에서 만든 원본(768x1024, 재사용) 전체 장면: 학습용(Z-Image 제외, 표본 1500) / 테스트용 Z-Image 전량을 분리
         ("capstone_full", lambda: process_source(
             "capstone", [p for p in list_images(Path("/src_data/ai_data/fake"))
                          if "KakaoTalk" not in p.name and capstone_gen(p) not in ("Z-Image", "unknown")],

@@ -31,7 +31,7 @@ TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 COND_ORDER = ["raw", "jpeg90", "insta", "kakao", "screenshot", "multihop", "phoneedit"]
 COND_KR = {"raw": "원본 PNG", "jpeg90": "JPEG 90", "insta": "인스타풍", "kakao": "메신저풍",
            "screenshot": "화면 캡처", "multihop": "캡처 후 메신저", "phoneedit": "보정앱 편집"}
-FAKE_GROUPS = ["H1 Z-Image", "캡스톤 Z-Image", "캡션 Z-Image", "캡션 klein", "상용 생성기", "최신 오픈 생성기",
+FAKE_GROUPS = ["H1 Z-Image", "이전 프로젝트 Z-Image", "캡션 Z-Image", "캡션 klein", "상용 생성기", "최신 오픈 생성기",
                "julien 혼합", "H2 부분 편집"]
 REAL_GROUPS = ["아카이브 real", "웹 사진 real", "julien real"]
 
@@ -57,7 +57,7 @@ def group_of(r) -> str:
     if r["source"] == "h1c_klein":
         return "캡션 klein"
     if r["source"] == "capstone":
-        return "캡스톤 Z-Image"
+        return "이전 프로젝트 Z-Image"
     if r["group"] == "treasure_commercial":
         return "상용 생성기"
     if r["group"] == "treasure_open":

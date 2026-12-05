@@ -23,8 +23,8 @@
 | 상용 생성기 테스트 | Treasure (ICML 2026, CC-BY-NC-4.0) | https://huggingface.co/datasets/ThreeLiu/Treasure |
 | real 웹 사진 | CC12M 2MP 실사 (URL 목록 → 인물만 수집) | https://huggingface.co/datasets/opendiffusionai/cc12m-2mp-realistic |
 | 공개 평가셋 | midjourney-dalle-sd-nanobananapro (MIT) | https://huggingface.co/datasets/julienlucas/midjourney-dalle-sd-nanobananapro-dataset |
-| 기존 탐지기 | ViT-B/16 + SRM + FFT (2026-03 캡스톤) | torchvision vit_b_16 |
-| 자체 생성 데이터 | Deepfake_Capstone (SDXL 3종, FLUX.2-klein-4B, Z-Image, 2026-03) | 직접 생성 |
+| 기존 탐지기 | ViT-B/16 + SRM + FFT (이전 프로젝트에서 만든 것을 재사용, 2026-03) | torchvision vit_b_16 |
+| 자체 생성 데이터 (재사용) | 이전 프로젝트에서 생성한 이미지 (SDXL 3종, FLUX.2-klein-4B, Z-Image, 2026-03) | 직접 생성 |
 | 외부 테스트 (이미지) | OpenFake v2 / v2.1 (최신 생성기·레딧 실사용·2026-11 추가분, CC-BY-NC-4.0) | https://huggingface.co/datasets/ComplexDataLab/OpenFake |
 | 외부 테스트 (AI 동영상) | ShareVeo3 (Veo 3, CC-BY-NC-4.0) | https://huggingface.co/datasets/WenhaoWang/ShareVeo3 |
 | 외부 테스트 (실제 동영상) | Ivy-Fake 동영상 테스트 (Kinetics-400 · MSR-VTT, Apache-2.0) | https://huggingface.co/datasets/AI-Safeguard/Ivy-Fake |

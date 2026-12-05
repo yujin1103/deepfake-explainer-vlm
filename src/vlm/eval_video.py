@@ -57,6 +57,18 @@ def list_clips(ivy_root: Path, veo_root: Path, n_real: int, n_fake_per_src: int,
     return pd.concat(out, ignore_index=True)
 
 
+def list_df26(root: Path) -> pd.DataFrame:
+    """DF26 (2026, 720p 인물 발화 영상): real/<장면>/*.mp4, fake/<장면>/<생성기>/*.mp4 -> 받은 것 전부 (선별은 다운로드 때)."""
+    rows = []
+    for f in sorted(root.rglob("*.mp4")):
+        rel = f.relative_to(root).parts
+        if rel[0] == "real":
+            rows.append({"file": str(f), "label": "real", "source": "df26:real", "scene": rel[1]})
+        elif rel[0] == "fake" and len(rel) >= 4:
+            rows.append({"file": str(f), "label": "fake", "source": f"df26:{rel[2]}", "scene": rel[1]})
+    return pd.DataFrame(rows)
+
+
 def video_meta(path: str) -> dict:
     import cv2
     cap = cv2.VideoCapture(path)
@@ -81,6 +93,7 @@ def main() -> None:
     ap.add_argument("--n-fake-per-src", type=int, default=25)
     ap.add_argument("--n-veo", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--df26", type=Path, default=None, help="DF26 폴더를 주면 이것만 평가 (scripts/dl_df26.sh)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -88,7 +101,8 @@ def main() -> None:
     from src.vlm.explain import make_view, sample_frames, to_view
     from src.vlm.qwen import load
     op = json.loads(args.op.read_text(encoding="utf-8"))
-    clips = list_clips(args.ivy, args.veo, args.n_real, args.n_fake_per_src, args.n_veo, args.seed)
+    clips = (list_df26(args.df26) if args.df26 else
+             list_clips(args.ivy, args.veo, args.n_real, args.n_fake_per_src, args.n_veo, args.seed))
     print(clips.groupby(["label", "source"]).size().to_string(), flush=True)
     model, proc = load(args.model, quant4=True, adapter=op["adapter"])
     args.out.mkdir(parents=True, exist_ok=True)

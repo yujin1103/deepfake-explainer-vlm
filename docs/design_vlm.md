@@ -19,7 +19,7 @@
 | 구분 | 학습 | 테스트 (학습에 전혀 없음) |
 |---|---|---|
 | real | 사진 아카이브(얼굴), CC12M 인물 웹 사진(65%), julienlucas train real | 아카이브 해시 20%, CC12M 35%, julienlucas test real |
-| fake 전체 생성 | 캡스톤 SDXL 계열·FLUX.2-klein(2026-03), **H1 klein**(고품질 일상 사진, 이번에 생성) | **H1 Z-Image**(같은 프롬프트·seed, 생성기만 다름), 캡스톤 Z-Image, **Treasure 상용**(GPT-image-1.5, Imagen4, Nano Banana(Pro), Midjourney v7, Seedream 4.0), Treasure 오픈(Qwen-Image, HunyuanImage-3.0, FLUX.2, Z-Image-Turbo), julienlucas 혼합 |
+| fake 전체 생성 | 이전 프로젝트에서 만든 SDXL 계열·FLUX.2-klein(2026-03, 재사용), **H1 klein**(고품질 일상 사진, 이번에 생성) | **H1 Z-Image**(같은 프롬프트·seed, 생성기만 다름), 이전 프로젝트 Z-Image, **Treasure 상용**(GPT-image-1.5, Imagen4, Nano Banana(Pro), Midjourney v7, Seedream 4.0), Treasure 오픈(Qwen-Image, HunyuanImage-3.0, FLUX.2, Z-Image-Turbo), julienlucas 혼합 |
 | fake 부분 편집 | **H2**: 실제 사진의 눈/입/머리카락/배경만 klein 으로 재생성, 마스크 밖은 원본 픽셀 | H2 (원본 인물 기준 해시 분할 — 같은 사람이 학습/테스트에 걸치지 않음) |
 
 윤리: H2 원본은 ① Qwen3-VL-4B 로 미성년자로 보이는 사진을 보수적으로 제외(P ≤ 0.15 만 허용, 1,600 중 427 제외)

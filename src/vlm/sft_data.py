@@ -86,9 +86,13 @@ def split_train_val(pool: pd.DataFrame, val_frac: float = 0.08) -> tuple[pd.Data
     return tr[~is_val], tr[is_val]
 
 
-def sample_train(tr: pd.DataFrame, quotas: dict, seed: int) -> pd.DataFrame:
+def sample_train(tr: pd.DataFrame, quotas: dict, seed: int, hardness: pd.Series | None = None,
+                 hard_frac: dict | None = None) -> pd.DataFrame:
     """(source, view) 별 상한으로 샘플링 -> 한 출처가 학습을 지배하지 않게.
-    키 우선순위: 정확한 'source:view' > 와일드카드('treasure_train_*:crop') > 'default'. 상한 0 이면 제외."""
+    키 우선순위: 정확한 'source:view' > 와일드카드('treasure_train_*:crop', 먼저 적힌 것) > 'default'. 상한 0 이면 제외.
+    어려운 예제 선별 (v7): hardness = id -> 학습 전 모델 P(AI), hard_frac = {'패턴:view': 비율}.
+      해당 그룹은 상한의 '비율'만큼을 어려운 예제(AI 사진은 P < 0.5, 실제 사진은 P >= 0.5)에서 먼저 뽑고 나머지는 무작위.
+      hardness 가 없으면 이전 버전과 똑같이 뽑힌다 (v1~v6 재현성)."""
     import fnmatch
     parts = []
     for (src, view), g in tr.groupby(["source", "view"]):
@@ -96,8 +100,24 @@ def sample_train(tr: pd.DataFrame, quotas: dict, seed: int) -> pd.DataFrame:
         q = quotas.get(key)
         if q is None:
             q = next((v for k, v in quotas.items() if "*" in k and fnmatch.fnmatch(key, k)), quotas.get("default", 400))
-        if q > 0:
-            parts.append(g.sample(n=min(len(g), q), random_state=seed))
+        if q <= 0:
+            continue
+        n = min(len(g), q)
+        frac = None
+        if hardness is not None and hard_frac:
+            frac = next((v for k, v in hard_frac.items() if fnmatch.fnmatch(key, k)), None)
+        if not frac:
+            parts.append(g.sample(n=n, random_state=seed))
+            continue
+        p = g.id.map(hardness)
+        hard = ((p < 0.5) if g.label.iloc[0] == "fake" else (p >= 0.5)).fillna(False).astype(bool)
+        h, e = g[hard], g[~hard]
+        nh = min(len(h), int(round(n * frac)))
+        part = pd.concat([h.sample(n=nh, random_state=seed), e.sample(n=min(len(e), n - nh), random_state=seed)])
+        if len(part) < n:                                   # 쉬운 예제가 모자라면 남은 어려운 예제로 채움
+            rest = h.drop(part.index, errors="ignore")
+            part = pd.concat([part, rest.sample(n=min(len(rest), n - len(part)), random_state=seed)])
+        parts.append(part)
     return pd.concat(parts).sample(frac=1, random_state=seed)
 
 

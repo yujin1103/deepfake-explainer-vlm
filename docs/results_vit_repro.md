@@ -1,4 +1,4 @@
-# 결과 1: 기존 ViT(2026-03 캡스톤) 실패 재현
+# 결과 1: 기존 ViT(이전 프로젝트에서 만든 탐지기 재사용, 2026-03) 실패 재현
 
 - 스크립트: `src/eval/vit_failure_repro.py --n 1000 --tag full` (2026-11-26)
 - 원자료: `outputs/vit_repro/full/` (summary.csv, predictions.csv, fake_rate.png)

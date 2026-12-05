@@ -1,10 +1,10 @@
 # 비밀값·대용량·실존 인물 사진은 올리지 않는다
 .env
-data/
-hf_cache/
+/data/
+/hf_cache/
 comfy/models/
 comfy/input/
-release/
+/release/
 __pycache__/
 *.pth
 *.safetensors

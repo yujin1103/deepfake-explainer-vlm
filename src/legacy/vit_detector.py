@@ -1,4 +1,4 @@
-"""Deepfake_Capstone(2026-03) 의 ViT+SRM+FFT 3-stream 탐지기를 '그대로' 재현.
+"""이전 프로젝트(2026-03)에서 만든 ViT+SRM+FFT 3-stream 탐지기를 '그대로' 재사용·재현.
 
 원본: E:/Deepfake_Capstone/trainv2.py, predict.py
 - 구조·전처리는 원본과 동일하게 유지한다 (실패 재현이 목적이므로 고치지 않는다)

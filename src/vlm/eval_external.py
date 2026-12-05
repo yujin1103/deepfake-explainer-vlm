@@ -24,7 +24,7 @@ import torch
 # 'our_test' = 우리 기존 테스트 생성기(학습엔 없음), 나머지는 'unseen'
 FAMILY = [   # 위에서부터 먼저 맞는 것 (OpenFake core 이름 + supplement_civitai 이름 둘 다)
     (r"flux\.?2[- ]?klein", "seen", "FLUX.2-klein-4B 를 학습 (같은 계열)"),
-    (r"^(sdxl|sd-1\.|sd-2\.|realistic-vision|juggernaut|illustrious|pony|noob)", "seen", "캡스톤 SDXL 계열을 학습"),
+    (r"^(sdxl|sd-1\.|sd-2\.|realistic-vision|juggernaut|illustrious|pony|noob)", "seen", "이전 프로젝트의 SDXL 계열을 학습"),
     (r"(sd-3|stable-diffusion-3)", "seen", "SD3-Medium 을 학습"),
     (r"(playground|kolors|sana|hunyuan-?dit|cogview)", "seen", "Treasure 오픈 생성기로 학습"),
     (r"midjourney[- ]?v?6", "seen", "Midjourney V6.1 을 학습 (v6)"),

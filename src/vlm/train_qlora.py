@@ -73,7 +73,46 @@ QUOTAS_V4 = {**QUOTAS_V3, "aligned_vae:crop": 0, "aligned_vae:full": 0, "archive
 #     full real 은 출처 한계로 거의 최대라 fake 비율 crop 48% / full 53% (v3 수준) 로 맞춤: 아카이브 crop +150, julien full +60.
 QUOTAS_V6 = {**QUOTAS_V4, "treasure_prev_*:crop": 150, "treasure_prev_*:full": 150,
              "archive:crop": 1200, "julien_train_real:full": 1060}
-QUOTA_SETS = {"v1": QUOTAS, "v2": QUOTAS_V2, "v3": QUOTAS_V3, "v4": QUOTAS_V4, "v6": QUOTAS_V6}
+# v7: v6 + OpenFake core/train (scripts/dl_v7.sh). 최신 사진풍 생성기에 약한 문제(2026 테스트: Ideogram 4 19%, Krea 2 60%) 대응.
+#   ① 티 나는 예전 생성기(SD 1.x/2.x, SDXL 기본·Turbo 등)는 적게, 최신 사진풍 생성기·실사풍 파인튜닝은 많이 (아래 위에서부터 먼저 맞는 키)
+#   ② 새 실제 사진 출처(LAION·Pexels)로 실제 쪽도 늘림  ③ 어려운 예제 우선 (HARD_SETS, score_hardness.py)
+QUOTAS_V7 = {
+    **QUOTAS_V6,
+    # 예전·티 나는 생성기: 소수만 (다양성 유지용)
+    "oftrain_fake_sd-1*:full": 30, "oftrain_fake_sd-1*:crop": 15,
+    "oftrain_fake_sd-2*:full": 30, "oftrain_fake_sd-2*:crop": 15,
+    "oftrain_fake_stable-diffusion-*:full": 20, "oftrain_fake_stable-diffusion-*:crop": 10,
+    "oftrain_fake_sdxl:full": 30, "oftrain_fake_sdxl:crop": 15,
+    "oftrain_fake_sdxl-turbo*:full": 15, "oftrain_fake_sdxl-turbo*:crop": 5,
+    "oftrain_fake_sd-turbo*:full": 15, "oftrain_fake_sd-turbo*:crop": 5,
+    "oftrain_fake_sd-xl-*:full": 15, "oftrain_fake_sd-xl-*:crop": 5,
+    "oftrain_fake_tiny-*:full": 0, "oftrain_fake_tiny-*:crop": 0,
+    "oftrain_fake_playground*:full": 20, "oftrain_fake_playground*:crop": 10,
+    "oftrain_fake_kolors*:full": 20, "oftrain_fake_kolors*:crop": 10,
+    # 실사풍 파인튜닝 (예전 구조지만 사진처럼 보이게 학습된 것)
+    "oftrain_fake_sdxl-*:full": 80, "oftrain_fake_sdxl-*:crop": 35,
+    "oftrain_fake_realvis*:full": 80, "oftrain_fake_realvis*:crop": 35,
+    "oftrain_fake_realistic*:full": 80, "oftrain_fake_realistic*:crop": 35,
+    "oftrain_fake_amateur*:full": 80, "oftrain_fake_amateur*:crop": 35,
+    # 최신·사진풍 생성기: 많이
+    "oftrain_fake_flux*:full": 150, "oftrain_fake_flux*:crop": 50,
+    "oftrain_fake_gpt-image*:full": 150, "oftrain_fake_gpt-image*:crop": 50,
+    "oftrain_fake_dalle*:full": 150, "oftrain_fake_dalle*:crop": 50,
+    "oftrain_fake_ideogram*:full": 150, "oftrain_fake_ideogram*:crop": 50,
+    "oftrain_fake_hidream*:full": 150, "oftrain_fake_hidream*:crop": 50,
+    "oftrain_fake_imagen*:full": 150, "oftrain_fake_imagen*:crop": 50,
+    "oftrain_fake_grok*:full": 150, "oftrain_fake_grok*:crop": 50,
+    "oftrain_fake_mystic*:full": 150, "oftrain_fake_mystic*:crop": 50,
+    "oftrain_fake_chroma*:full": 150, "oftrain_fake_chroma*:crop": 50,
+    "oftrain_fake_sd-3*:full": 150, "oftrain_fake_sd-3*:crop": 50,
+    "oftrain_fake_midjourney*:full": 150, "oftrain_fake_midjourney*:crop": 50,
+    "oftrain_fake_*:full": 60, "oftrain_fake_*:crop": 25,          # 그 밖의 생성기
+    # 새 실제 사진 출처
+    "oftrain_real_*:full": 700, "oftrain_real_*:crop": 350,
+}
+QUOTA_SETS = {"v1": QUOTAS, "v2": QUOTAS_V2, "v3": QUOTAS_V3, "v4": QUOTAS_V4, "v6": QUOTAS_V6, "v7": QUOTAS_V7}
+# 어려운 예제 우선 비율 (--hardness 를 줄 때만): AI 사진은 학습 전 모델이 '실제'라고 본 것, 실제 사진은 'AI'라고 본 것
+HARD_SETS = {"v7": {"oftrain_fake_*:*": 0.7, "oftrain_real_*:*": 0.5}}
 
 
 def forward_loss(model, e, device, w_verdict_on: bool):
@@ -127,6 +166,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-val", action="store_true")
     ap.add_argument("--quota-set", choices=list(QUOTA_SETS), default="v1")
+    ap.add_argument("--hardness", type=Path, default=None,
+                    help="score_hardness.py 출력 csv (id, p_zs) -> HARD_SETS[quota-set] 비율로 어려운 예제 우선 (v7)")
     args = ap.parse_args()
 
     out = Path("outputs/train") / args.tag
@@ -136,7 +177,8 @@ def main() -> None:
 
     pool = pd.read_csv(args.pool)
     tr_all, val = split_train_val(pool)
-    tr = sample_train(tr_all, QUOTA_SETS[args.quota_set], args.seed)
+    hardness = pd.read_csv(args.hardness).set_index("id").p_zs if args.hardness else None
+    tr = sample_train(tr_all, QUOTA_SETS[args.quota_set], args.seed, hardness, HARD_SETS.get(args.quota_set))
     evidence = load_evidence(args.teacher, args.teacher_stats)
     print("train (source x view x label):")
     print(tr.groupby(["source", "view", "label"]).size().to_string())
