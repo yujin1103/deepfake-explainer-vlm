@@ -2,6 +2,7 @@
 
 > 이 문서 하나로 "무엇이 어디에 있고, 어떤 순서로 돌고, 어디부터 읽으면 되는지"를 알 수 있게 정리했다.
 > 결과 수치는 [results_vlm.md](results_vlm.md), 설계 이유는 [design_vlm.md](design_vlm.md), 문제·해결은 [troubleshooting.md](troubleshooting.md).
+> 부분 편집(H2) 데이터를 어떻게 만드는지(어느 부위를 어떤 지시문으로 바꾸는지)는 [PARTIAL_EDIT_GUIDE.md](PARTIAL_EDIT_GUIDE.md).
 
 ## 1. 한눈에 보기
 
@@ -15,7 +16,8 @@
 
 - 모든 코드는 Docker 컨테이너 `cv` 안에서 돈다 (`docker compose run --rm cv ...`). 생성은 `comfyui` 컨테이너에 HTTP 로 요청한다.
 - 실행 묶음은 `scripts/*.sh`, 실제 로직은 `src/**.py`.
-- 최종 모델: `outputs/train/v6/adapter` (LoRA 가중치) + 판정 규칙 `configs/operating_point.json`.
+- 최종 모델: `outputs/train/v7/adapter` (LoRA 가중치) + 판정 규칙 `configs/operating_point.json` (0.5 미만 실제 / 0.5~0.818 보류 / 0.818 이상 AI).
+  v6 의 예전 규칙은 `operating_point_v6.json` (0.68), 같은 새 규칙으로 정한 v6 는 `operating_point_v6b.json` (0.755), 예전 규칙의 v7 은 `operating_point_v7.json` (0.5, #68).
 
 ## 2. 폴더 구조
 
@@ -55,8 +57,17 @@ Cv_project/
 │  │  ├─ explain.py               ★ 데모 (이미지·동영상 → 판정·근거·설명 그림)
 │  │  ├─ pick_demo.py             데모용 테스트 이미지 고르기 (대표 예시 + 무작위)
 │  │  ├─ eval_beauty.py           뷰티앱 보정 조건 추가 평가
+│  │  ├─ eval_filters.py          인스타그램식 필터 7종 조건 (필터만 씌운 실제 사진 오판 확인)
 │  │  ├─ eval_external.py         외부·최신 생성기 평가 (OpenFake)
-│  │  ├─ eval_video.py            동영상 평가 (프레임 단위)
+│  │  ├─ eval_video.py            동영상 평가 (프레임 단위, --df26: DF26 딥페이크 동영상)
+│  │  ├─ eval_video_native.py     동영상을 '그대로' 넣어 판정 (프레임 16장 + 시간 정보) vs 프레임 평균
+│  │  ├─ eval_h2_extra.py         v8: 다른 편집 모델(Kontext·Qwen-Image-Edit)로 만든 부분 편집 테스트 + 위치(IoU)
+│  │  ├─ cue_analysis.py          무엇을 보고 판정하나: 세부 지우기 · 조각 섞기 · 가리기 지도 (편집 마스크와 비교)
+│  │  ├─ provenance.py            1단계 서명·표시 확인 (C2PA 전자서명 · IPTC 출처 표시), 웹 데모 앞단
+│  │  ├─ score_hardness.py        v7: 어려운 예제 점수 (학습 전 모델 P(AI)) → 학습 표본 선별
+│  │  ├─ score_val_real.py        문턱용 val 실제 사진 점수 (출처 묶음별 × 그대로·보정앱·뷰티, #68)
+│  │  ├─ compare_ops.py           두 모델을 각자의 문턱으로 비교 (저장된 점수만, GPU 불필요)
+│  │  ├─ app.py                   로컬 웹 데모 (끌어다 놓기 → 판정·근거·설명, 127.0.0.1:7860)
 │  │  └─ report.py / report_compare.py   결과 그림·표 (발표용)
 │  ├─ eval/vit_failure_repro.py   예전 ViT 탐지기의 실패 재현 (출발점)
 │  └─ legacy/vit_detector.py      예전 ViT+SRM+FFT 탐지기 (비교 기준)
@@ -78,10 +89,19 @@ Cv_project/
 | G2 | `scripts/phase_a.sh` → `python -m src.gen.generate_h2` | 성인 필터 → 부분 편집 | `data/generated/h2/` + 정답 bbox |
 | V | `python -m src.vlm.build_pool` | 얼굴 384 / 장면 768 뷰, 출처별 분할 | `data/views/`, `data/manifests/pool*.csv` |
 | T | `scripts/phase_b*.sh` | teacher 라벨링, 유도 질문 실험, 항목 신뢰도 | `data/manifests/teacher*.json*`, `docs/results_teacher.md` |
-| 학습·평가 v1~v6 | `scripts/phase_c.sh` … `phase_h.sh` | 버전별 학습 → 평가 → 그림 | `outputs/train/vN/`, `outputs/eval/vN/`, `outputs/report_*` |
-| 문턱 | `python -m src.vlm.operating_point --eval outputs/eval/v6 --adapter outputs/train/v6/adapter` | val 실제 사진 98% 분위수 → 판정 규칙 | `configs/operating_point.json` |
-| 데모 | `scripts/demo_v6.sh` | 테스트 이미지 골라 렌더 + 평가 점수 재현 확인 | `outputs/demo/*.jpg` |
+| 학습·평가 v1~v7 | `scripts/phase_c.sh` … `phase_i.sh` | 버전별 학습 → 평가 → 그림 | `outputs/train/vN/`, `outputs/eval/vN/`, `outputs/report_*` |
+| 문턱 | `python -m src.vlm.score_val_real --adapter outputs/train/v7/adapter --out outputs/eval/v7/val_real_scores.csv` → `python -m src.vlm.operating_point --eval outputs/eval/v7 --adapter outputs/train/v7/adapter --val-real outputs/eval/v7/val_real_scores.csv` | val 실제 사진(출처 묶음별로 고르게 × 그대로·보정앱·뷰티 보정)의 98% 분위수 → 판정 규칙 (#68) | `configs/operating_point.json` |
+| 데모 | `scripts/demo_v7.sh` (v6: `demo_v6.sh`) | 테스트 이미지 골라 렌더 + 평가 점수 재현 확인 | `outputs/demo/*.jpg` (v6: `outputs/demo_v6/`) |
+| 최종 요약 | `scripts/final_v7.sh` | 최종 문턱으로 외부·조건·동영상 요약 다시 만들기 + 데모 렌더 | `outputs/eval_*/v7*/summary.md` |
+| 두 모델 비교 | `python -m src.vlm.compare_ops --a v6=configs/operating_point_v6b.json --b v7=configs/operating_point_v7b.json --out outputs/eval/compare_v6b_v7b.md` | 저장된 점수로 각자 문턱에서 다시 집계 (GPU 불필요) | `outputs/eval/compare_v6b_v7b.md` |
 | 추가 평가 | `scripts/eval_beauty.sh`, `dl_external.sh`·`dl_latest.sh`·`dl_video_real.sh` → `gpu_queue.sh` | 뷰티앱 · OpenFake · 2026 생성기 · 동영상 | `outputs/eval_beauty/`, `outputs/eval_external/`, `outputs/eval_video/` |
+| 필터 평가 | `python -m src.vlm.eval_filters --out outputs/eval_filters/v6` | 인스타그램식 필터 7종을 실제 사진에 걸어 오판 확인 | `outputs/eval_filters/` |
+| v7 | `scripts/dl_v7.sh` → `build_pool --include-v7` → `scripts/phase_i.sh` | OpenFake 학습 데이터 + 어려운 예제 우선 → 학습 → 평가 → v7 문턱 → 외부 재평가 | `outputs/train/v7/`, `outputs/eval/v7/`, `configs/operating_point_v7.json` |
+| DF26 동영상 | `scripts/dl_df26.sh` → `gpu_queue4.sh` (`eval_video --df26`) | 2026 딥페이크 동영상 (평가 전용, 집계만 공개) | `outputs/eval_video/v6_df26/`, `v7_df26/` |
+| v8 | `scripts/dl_kontext.sh` → `gpu_queue6.sh` (`phase_j_gen.sh` → `phase_j.sh`) | 부분 편집 보강 (klein 400 + FLUX.1 Kontext 400, 학습 분할 원본만) → 학습 → 평가 → v8 문턱 → Kontext 부분 편집 테스트 150 (v6·v7·v8) → 외부 재평가 → v7 과 비교 | `outputs/train/v8/`, `outputs/eval/v8/`, `outputs/eval_h2_extra/`, `outputs/eval/compare_v7b_v8b.md` |
+| 추가 실험 | `scripts/dl_qwen_edit.sh` → `gpu_queue7.sh` | 동영상 그대로 넣기 (`eval_video_native`) · Qwen-Image-Edit 부분 편집 시험 150 (테스트 전용) · 단서 분석 (`cue_analysis`) | `outputs/eval_video_native/`, `outputs/eval_h2_extra/*_qwen/`, `outputs/cue/` |
+| 서명 확인 | `python -m src.vlm.provenance --scan data/external/openfake/core/fake/*` | AI 원본 파일에 남은 C2PA 서명·IPTC 표시 집계 (웹 데모 1단계와 같은 함수) | `outputs/provenance/summary.md` |
+| 웹 데모 | `docker compose up app` | 브라우저(http://127.0.0.1:7860)에 이미지·동영상을 끌어다 놓으면 판정·근거·설명 | 화면 (발표 영상 녹화용) |
 
 버전별로 무엇을 바꿨는지는 각 `scripts/phase_*.sh` 맨 위 주석과 `docs/design_vlm.md` 8절 표에 있다.
 
@@ -105,10 +125,10 @@ Cv_project/
 | 예전 탐지기의 실패 | `src/eval/vit_failure_repro.py` | `docs/results_vit_repro.md` |
 | 데이터셋 구축 · 생성 프롬프트 | `src/gen/*`, `src/vlm/build_pool.py` | `data/generated/*/meta.jsonl` |
 | 설명 라벨 | `src/vlm/teacher_checklist.py`, `sft_data.py` | `docs/results_teacher.md`, `outputs/report_v6/fig_teacher.png` |
-| 모델과 학습 | `src/vlm/qwen.py`, `train_qlora.py` | `outputs/train/v6/args.json`, `log.jsonl` |
-| v1 → v6 | `scripts/phase_c~h.sh`, `report_compare.py` | `outputs/report_compare/` |
-| 최종 결과 · 보정앱 · 진짜 같은 AI 사진 | `evaluate.py`, `eval_beauty.py` | `outputs/eval/v6/`, `outputs/eval_beauty/` |
-| 외부·최신·동영상 | `eval_external.py`, `eval_video.py` | `outputs/eval_external/`, `outputs/eval_video/` |
+| 모델과 학습 | `src/vlm/qwen.py`, `train_qlora.py` | `outputs/train/v7/args.json`, `log.jsonl` |
+| v1 → v7 | `scripts/phase_c~i.sh`, `report_compare.py` | `outputs/report_compare/`, `outputs/report_compare_v7/` |
+| 최종 결과 · 보정앱 · 진짜 같은 AI 사진 | `evaluate.py`, `eval_beauty.py`, `compare_ops.py` | `outputs/eval/v7/`, `outputs/eval_beauty/`, `outputs/eval/compare_v6b_v7b.md`, `docs/results_vlm.md` 9절 |
+| 외부·최신·동영상 | `eval_external.py`, `eval_video.py`, `eval_filters.py` | `outputs/eval_external/`, `outputs/eval_video/`, `outputs/eval_filters/`, `docs/results_vlm.md` 10절 |
 | 데모 | `explain.py`, `pick_demo.py` | `outputs/demo/` |
 
 ## 6. 다시 돌려 보기
@@ -119,6 +139,8 @@ copy .env.example .env            # HF_TOKEN= 에 본인 토큰 (Treasure 는 �
 docker compose build
 docker compose up -d comfyui      # 생성할 때만
 docker compose run --rm cv bash   # 이후 3절 명령
-# 데모만: (데이터셋의 어댑터를 outputs/train/v6/adapter 에 두고)
+# 데모만: (데이터셋의 어댑터를 outputs/train/v7/adapter 에 두고)
 docker compose run --rm cv python -m src.vlm.explain --images 내사진.jpg 영상.mp4 --render outputs/demo_my
+# 웹 데모: 브라우저에서 http://127.0.0.1:7860 (GPU 약 9GB → 학습·평가와 동시에 띄우지 않는다)
+docker compose up app
 ```

@@ -132,14 +132,16 @@ def from_processed(manifest: Path, label: str, name: str, group: str, gen_split,
     return pd.DataFrame(rows)
 
 
-def from_h2(meta: Path) -> pd.DataFrame:
+def from_h2(meta: Path, source: str = "h2", force_split: str | None = None) -> pd.DataFrame:
+    """H2 부분 편집. v8 보강분(h2b: klein, h2k: Kontext)은 source 만 다르고, 학습 전용이라 split='train' 으로 고정."""
     rows = []
     for l in meta.read_text(encoding="utf-8").splitlines():
         if not l.strip():
             continue
         r = json.loads(l)
-        rows.append(dict(id=sid(f"h2__{r['uid']}__crop"), label="fake", source="h2", generator="FLUX.2-klein 부분편집",
-                         group="h2", split=r["split"], view="crop", file=r["crop_file"], orig=r["src"],
+        rows.append(dict(id=sid(f"{source}__{r['uid']}__crop"), label="fake", source=source,
+                         generator=r.get("editor", "FLUX.2-klein 부분편집"),
+                         group="h2", split=force_split or r["split"], view="crop", file=r["crop_file"], orig=r["src"],
                          region=r["region"], region_kr=r["region_kr"], bbox=json.dumps(r["bbox"]),
                          edit=r["edit"], delta=r.get("delta")))
     return pd.DataFrame(rows)
@@ -172,6 +174,8 @@ def main() -> None:
     ap.add_argument("--include-v6", action="store_true")
     # v7 소스(OpenFake core/train: 새 생성기 + LAION·Pexels 실제 사진, 학습 전용)
     ap.add_argument("--include-v7", action="store_true")
+    # v8 소스(부분 편집 보강: klein h2b + FLUX.1 Kontext h2k, 학습 분할 원본만 써서 만든 학습 전용 행)
+    ap.add_argument("--include-v8", action="store_true")
     args = ap.parse_args()
     (VIEWS / "_meta").mkdir(parents=True, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -267,6 +271,12 @@ def main() -> None:
                 jobs.append((nm, (lambda g=g, nm=nm, label=label, grp=grp: process_source(
                     nm, list_images(g), label, lambda p: (g.name if label == "fake" else "real"), lambda p: "train", grp,
                     ("crop", "full"), 100000, mtcnn, args.seed))))
+
+    if args.include_v8:
+        # v8: 원본이 학습 분할(stable_split == train)인 사진만 편집했으므로 테스트 원본과 겹치지 않는다. 기존 행 뒤에 붙음.
+        #   Kontext 테스트(h2k_test)는 기존 테스트 표본을 바꾸지 않도록 풀에 넣지 않고 따로 평가한다 (src/vlm/eval_h2_extra.py)
+        for tag in ("h2b", "h2k"):
+            jobs.append((tag, (lambda tag=tag: from_h2(Path(f"data/generated/{tag}/meta.jsonl"), tag, "train"))))
 
     frames = []
     for name, build in jobs:

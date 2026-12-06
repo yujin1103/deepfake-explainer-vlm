@@ -50,6 +50,8 @@ NOT_INCLUDED = [
      "https://huggingface.co/datasets/ComplexDataLab/OpenFake", "scripts/dl_v7.sh, dl_external.sh, dl_latest.sh"),
     ("ShareVeo3 (Veo 3 동영상, CC-BY-NC-4.0)", "https://huggingface.co/datasets/WenhaoWang/ShareVeo3", "scripts/dl_external.sh"),
     ("Ivy-Fake 동영상 (Apache-2.0)", "https://huggingface.co/datasets/AI-Safeguard/Ivy-Fake", "scripts/dl_video_real.sh"),
+    ("DF26 (2026 딥페이크 동영상, 평가 전용·재배포 금지 → 06 zip 에는 집계 summary.md 만)", "https://huggingface.co/datasets/DF26/DF26",
+     "scripts/dl_df26.sh"),
     ("실제 인물 사진 아카이브", "라이선스 불명 → 재배포하지 않음", ""),
 ]
 
@@ -164,7 +166,11 @@ def summaries(tag: str) -> None:
              ("configs/operating_point.json", "operating_point.json"),
              (f"outputs/train/{tag}/args.json", f"train_{tag}_args.json"),
              (f"outputs/train/{tag}/log.jsonl", f"train_{tag}_log.jsonl"),
-             (f"outputs/train/{tag}/val.json", f"train_{tag}_val.json")]
+             (f"outputs/train/{tag}/val.json", f"train_{tag}_val.json"),
+             ("outputs/eval/compare_v6b_v7b.md", "compare_v6b_v7b.md"),        # #68: 같은 규칙의 문턱으로 v6·v7 비교
+             ("configs/operating_point_v6.json", "operating_point_v6.json"),
+             ("configs/operating_point_v6b.json", "operating_point_v6b.json"),
+             ("configs/operating_point_v7.json", "operating_point_v7.json")]
     for d in ("eval_beauty", "eval_filters", "eval_external", "eval_video"):
         for f in sorted((ROOT / "outputs" / d).glob("*/summary.md")):
             pairs.append((str(f.relative_to(ROOT)), f"{d.replace('eval_', '')}_{f.parent.name}.md"))
@@ -194,6 +200,8 @@ def main() -> None:
     ap.add_argument("--extra-adapters", nargs="*", default=[], help="비교용으로 같이 넣을 다른 버전 어댑터 (예: v6)")
     ap.add_argument("--summaries", action="store_true", help="outputs/summaries 와 README 구간만 갱신 (커밋 전에)")
     ap.add_argument("--skip-dataset", action="store_true")
+    ap.add_argument("--keep-generated", action="store_true",
+                    help="01~03 zip(생성 이미지, 버전과 무관)이 이미 있으면 다시 만들지 않음 (올리는 중인 파일을 지우지 않게)")
     args = ap.parse_args()
     tag = args.final
 
@@ -215,13 +223,21 @@ def main() -> None:
     if args.skip_dataset:
         return
 
-    if DS.exists():
+    GEN = ("01_generated_h1_template.zip", "02_generated_h1c_caption.zip", "03_h2_partial_edit_meta.zip")
+    if DS.exists() and args.keep_generated:
+        for f in DS.iterdir():                       # 01~03 은 남기고 나머지(README·04~06·이전 버전 05)만 지움
+            if f.name not in GEN:
+                f.unlink()
+    elif DS.exists():
         shutil.rmtree(DS)
-    DS.mkdir(parents=True)
+    DS.mkdir(parents=True, exist_ok=True)
     (DS / "README_DATASET.md").write_text(dataset_readme(tag, op, m, args.extra_adapters), encoding="utf-8")
-    zip_dir(DS / "01_generated_h1_template.zip", tree("data/generated/h1", "h1"))
-    zip_dir(DS / "02_generated_h1c_caption.zip", tree("data/generated/h1c", "h1c"))
-    zip_dir(DS / "03_h2_partial_edit_meta.zip", files([("data/generated/h2/meta.jsonl", "h2/meta.jsonl")]))
+    for name, items in ((GEN[0], lambda: tree("data/generated/h1", "h1")), (GEN[1], lambda: tree("data/generated/h1c", "h1c")),
+                        (GEN[2], lambda: files([("data/generated/h2/meta.jsonl", "h2/meta.jsonl")]))):
+        if args.keep_generated and (DS / name).exists():
+            print(f"{name}: 그대로 둠 (--keep-generated)")
+            continue
+        zip_dir(DS / name, items())
     zip_dir(DS / "04_manifests_labels.zip", files([
         (f"data/manifests/pool_{tag}.csv", f"manifests/pool_{tag}.csv"),
         ("data/manifests/teacher.jsonl", "manifests/teacher.jsonl"),

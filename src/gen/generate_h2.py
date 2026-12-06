@@ -13,6 +13,10 @@
 사용 (cv 컨테이너, comfyui 서비스 실행 중):
     python -m src.gen.generate_h2 --n 6 --tag h2_smoke
     python -m src.gen.generate_h2 --n 700
+v8 (부분 편집 보강, 학습 전용 원본만): 편집 모델을 둘로 — FLUX.2-klein(H2 와 같음) + FLUX.1 Kontext [dev] (scripts/dl_kontext.sh)
+    python -m src.gen.generate_h2 --tag h2b --model klein --only-split train --n 500 --exclude-meta data/generated/h2/meta.jsonl
+    python -m src.gen.generate_h2 --tag h2k --model kontext --only-split train --n 500 --exclude-meta ...
+    python -m src.gen.generate_h2 --tag h2k_test --model kontext --only-split test --n 150 --exclude-meta ...   # 새 테스트 (학습 X)
 """
 from __future__ import annotations
 
@@ -59,6 +63,16 @@ REGIONS = {
     ]),
 }
 REGION_WEIGHTS = {"eyes": 0.3, "mouth": 0.3, "hair": 0.2, "background": 0.2}
+EDITORS = {"klein": "FLUX.2-klein 부분편집", "kontext": "FLUX.1-Kontext 부분편집", "qwen": "Qwen-Image-Edit 부분편집"}
+# Qwen-Image-Edit-2509 (fp8 + 4단계 Lightning LoRA, scripts/dl_qwen_edit.sh): 최신 편집 모델 '시험 문제' 전용.
+#   테스트 생성기 Qwen-Image 와 같은 계열이라 학습용으로는 만들지 않는다 (--only-split test 만 허용)
+QWEN = {"unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors", "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
+        "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "vae": "qwen_image_vae.safetensors",
+        "steps": 4, "cfg": 1.0, "shift": 3.0, "sampler": "euler", "scheduler": "simple"}
+# FLUX.1 Kontext [dev] (12B, fp8): 테스트 생성기(FLUX.2 · Qwen-Image · HunyuanImage-3.0 …)와 다른 계열의 편집 모델
+KONTEXT = {"unet": "flux1-dev-kontext_fp8_scaled.safetensors", "clip_l": "clip_l.safetensors",
+           "t5": "t5xxl_fp8_e4m3fn_scaled.safetensors", "vae": "ae.safetensors",
+           "steps": 20, "guidance": 2.5, "sampler": "euler", "scheduler": "simple"}
 SUFFIX = " Keep the person's identity and everything else unchanged. Photorealistic photo."
 
 
@@ -131,6 +145,70 @@ def workflow(c: dict, img_name: str, mask_name: str, prompt: str, seed: int, wor
     }
 
 
+def workflow_kontext(c: dict, img_name: str, mask_name: str, prompt: str, seed: int, work: int, out: int, prefix: str) -> dict:
+    """klein 과 같은 방식: 원본을 참조(ReferenceLatent)하고 마스크 안만 다시 그린 뒤, 마스크 밖은 원본 픽셀 그대로."""
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": c["unet"], "weight_dtype": "default"}},
+        "3": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": c["clip_l"], "clip_name2": c["t5"], "type": "flux"}},
+        "4": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["3", 0], "text": prompt}},
+        "8": {"class_type": "VAELoader", "inputs": {"vae_name": c["vae"]}},
+        "20": {"class_type": "LoadImage", "inputs": {"image": img_name}},
+        "21": {"class_type": "LoadImageMask", "inputs": {"image": mask_name, "channel": "red"}},
+        "22": {"class_type": "ImageScale", "inputs": {"image": ["20", 0], "upscale_method": "lanczos",
+                                                      "width": work, "height": work, "crop": "disabled"}},
+        "23": {"class_type": "VAEEncode", "inputs": {"pixels": ["22", 0], "vae": ["8", 0]}},
+        "24": {"class_type": "ReferenceLatent", "inputs": {"conditioning": ["4", 0], "latent": ["23", 0]}},
+        "30": {"class_type": "FluxGuidance", "inputs": {"conditioning": ["24", 0], "guidance": c["guidance"]}},
+        "25": {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["23", 0], "mask": ["21", 0]}},
+        "11": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
+        "12": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": c["sampler"]}},
+        "13": {"class_type": "BasicScheduler", "inputs": {"model": ["1", 0], "scheduler": c["scheduler"],
+                                                          "steps": c["steps"], "denoise": 1.0}},
+        "14": {"class_type": "BasicGuider", "inputs": {"model": ["1", 0], "conditioning": ["30", 0]}},
+        "7": {"class_type": "SamplerCustomAdvanced", "inputs": {
+            "noise": ["11", 0], "guider": ["14", 0], "sampler": ["12", 0], "sigmas": ["13", 0],
+            "latent_image": ["25", 0]}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["7", 0], "vae": ["8", 0]}},
+        "26": {"class_type": "ImageScale", "inputs": {"image": ["9", 0], "upscale_method": "lanczos",
+                                                      "width": out, "height": out, "crop": "disabled"}},
+        "27": {"class_type": "ImageCompositeMasked", "inputs": {"destination": ["20", 0], "source": ["26", 0],
+                                                                "x": 0, "y": 0, "resize_source": False,
+                                                                "mask": ["21", 0]}},
+        "10": {"class_type": "SaveImage", "inputs": {"images": ["27", 0], "filename_prefix": prefix}},
+    }
+
+
+def workflow_qwen(c: dict, img_name: str, mask_name: str, prompt: str, seed: int, work: int, out: int, prefix: str) -> dict:
+    """원본을 편집 조건(TextEncodeQwenImageEditPlus)으로 주고 마스크 안만 다시 그린 뒤, 마스크 밖은 원본 픽셀 그대로."""
+    return {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": c["unet"], "weight_dtype": "default"}},
+        "2": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": c["lora"], "strength_model": 1.0}},
+        "31": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["2", 0], "shift": c["shift"]}},
+        "3": {"class_type": "CLIPLoader", "inputs": {"clip_name": c["clip"], "type": "qwen_image"}},
+        "8": {"class_type": "VAELoader", "inputs": {"vae_name": c["vae"]}},
+        "20": {"class_type": "LoadImage", "inputs": {"image": img_name}},
+        "21": {"class_type": "LoadImageMask", "inputs": {"image": mask_name, "channel": "red"}},
+        "22": {"class_type": "ImageScale", "inputs": {"image": ["20", 0], "upscale_method": "lanczos",
+                                                      "width": work, "height": work, "crop": "disabled"}},
+        "4": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["3", 0], "prompt": prompt, "vae": ["8", 0],
+                                                                    "image1": ["22", 0]}},
+        "5": {"class_type": "TextEncodeQwenImageEditPlus", "inputs": {"clip": ["3", 0], "prompt": "", "vae": ["8", 0],
+                                                                    "image1": ["22", 0]}},
+        "23": {"class_type": "VAEEncode", "inputs": {"pixels": ["22", 0], "vae": ["8", 0]}},
+        "25": {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["23", 0], "mask": ["21", 0]}},
+        "7": {"class_type": "KSampler", "inputs": {"model": ["31", 0], "positive": ["4", 0], "negative": ["5", 0],
+                                                   "latent_image": ["25", 0], "seed": seed, "steps": c["steps"], "cfg": c["cfg"],
+                                                   "sampler_name": c["sampler"], "scheduler": c["scheduler"], "denoise": 1.0}},
+        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["7", 0], "vae": ["8", 0]}},
+        "26": {"class_type": "ImageScale", "inputs": {"image": ["9", 0], "upscale_method": "lanczos",
+                                                      "width": out, "height": out, "crop": "disabled"}},
+        "27": {"class_type": "ImageCompositeMasked", "inputs": {"destination": ["20", 0], "source": ["26", 0],
+                                                                "x": 0, "y": 0, "resize_source": False,
+                                                                "mask": ["21", 0]}},
+        "10": {"class_type": "SaveImage", "inputs": {"images": ["27", 0], "filename_prefix": prefix}},
+    }
+
+
 def norm_bbox(mask: np.ndarray, crop) -> list[int] | None:
     """크롭 좌표계 0~1000 정규화 bbox (Qwen-VL grounding 관례)."""
     cx0, cy0, cx1, cy1 = crop
@@ -154,16 +232,26 @@ def main() -> None:
     ap.add_argument("--test-frac", type=float, default=0.2)
     ap.add_argument("--allow", type=Path, default=Path("data/manifests/h2_adult_ok.txt"),
                     help="성인으로 판정된 원본 stem 목록 (src.vlm.filter_adults). 없으면 중단")
+    ap.add_argument("--model", choices=list(EDITORS), default="klein", help="편집 모델")
+    ap.add_argument("--only-split", choices=["train", "test"], help="원본 사진의 분할(stable_split)이 이것인 것만 (v8: 학습 전용)")
+    ap.add_argument("--exclude-meta", nargs="*", type=Path, default=[], help="이미 쓴 원본(src_stem)을 뺄 다른 meta.jsonl")
     args = ap.parse_args()
 
-    cfg = MODELS["klein"]
+    if args.model == "qwen" and args.only_split != "test":
+        raise SystemExit("Qwen-Image-Edit 는 테스트 생성기(Qwen-Image)와 같은 계열 -> 학습용으로 만들 수 없음 (--only-split test 만)")
+    cfg, build = {"klein": (MODELS["klein"], workflow), "kontext": (KONTEXT, workflow_kontext),
+                  "qwen": (QWEN, workflow_qwen)}[args.model]
     rng = random.Random(args.seed)
     if not args.allow.exists():
         raise SystemExit(f"허용 목록 없음: {args.allow} -> 먼저 python -m src.vlm.filter_adults 실행 (미성년자 사진 편집 방지)")
     allow = set(args.allow.read_text(encoding="utf-8").split())
     # 식별 가능한 실존 유명인(아카이브의 kpop_* = 연예인 사진)은 조작 대상에서 제외 — 탐지용 real 로만 사용
     srcs = [p for p in list_images(args.src)
-            if "KakaoTalk" not in p.name and p.stem in allow and not p.stem.lower().startswith("kpop")]
+            if "KakaoTalk" not in p.name and p.stem in allow and not p.stem.lower().startswith("kpop")
+            and (args.only_split is None or stable_split(p.stem, args.test_frac) == args.only_split)]
+    used = {json.loads(l)["src_stem"] for m in args.exclude_meta if m.exists()
+            for l in m.read_text(encoding="utf-8").splitlines() if l.strip()}
+    srcs = [p for p in srcs if p.stem not in used]                 # 다른 묶음에서 이미 편집한 원본은 제외
     print(f"성인 허용 목록 {len(allow)} -> 후보 {len(srcs)}")
     rng.shuffle(srcs)
     out_dir = Path("data/generated") / args.tag
@@ -222,13 +310,14 @@ def main() -> None:
             soft(m, radius=S / 100).save(Path("comfy/input") / mask_name)
 
             t0 = time.time()
-            files = wait(submit(workflow(cfg, img_name, mask_name, edit + SUFFIX, seed, args.work, S,
-                                         f"{args.tag}/edit_{uid}"), client))
+            files = wait(submit(build(cfg, img_name, mask_name, edit + SUFFIX, seed, args.work, S,
+                                      f"{args.tag}/edit_{uid}"), client))
             edited = Image.open(Path("data/generated") / files[0]).convert("RGB")
             edited.crop(crop).resize((args.crop, args.crop), Image.LANCZOS).save(crop_dir / f"{uid}.png")
             diff = np.abs(np.asarray(edited, np.float32) - np.asarray(im, np.float32)).mean(-1)
             delta = float(diff[m].mean()) if m.any() else 0.0       # 마스크 안 평균 픽셀 변화(0~255)
             rec = {"uid": uid, "src": str(p), "src_stem": p.stem, "split": stable_split(p.stem, args.test_frac),
+                   "editor": EDITORS[args.model],
                    "region": region, "region_kr": region_kr, "edit": edit, "seed": seed,
                    "file": files[0], "crop_file": str(crop_dir / f"{uid}.png"), "crop_box": list(crop),
                    "bbox": norm_bbox(m, crop), "mask_area": round(float(area), 4), "delta": round(delta, 2),

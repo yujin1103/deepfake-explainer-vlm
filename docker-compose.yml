@@ -11,6 +11,9 @@ services:
     shm_size: "16gb"          # DataLoader worker 공유메모리 부족(Bus error) 방지
     environment:
       - HF_TOKEN=${HF_TOKEN:-}  # Treasure(게이트 데이터셋) 다운로드용. .env 에 넣는다
+      # 모델이 이미 hf_cache 에 있으면 인터넷 확인 없이 캐시만 사용 (토큰이 바뀌거나 무효여도 학습·평가가 안 멈추게).
+      # 다운로드할 때만: docker compose run -e HF_HUB_OFFLINE=0 cv ...
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
       - TZ=Asia/Seoul
       - PYTHONPATH=/workspace   # scripts/*.py 에서도 src 패키지 import
     volumes:
@@ -38,7 +41,8 @@ services:
     #   밀어낼 때마다 느린 9p 경로로 재읽기 -> 장당 4초가 70초로 느려졌음. RAM 에 통째로 올려 해결
     command: ["python", "main.py", "--listen", "0.0.0.0", "--port", "8188",
               "--extra-model-paths-config", "/config/extra_model_paths.yaml", "--disable-metadata",
-              "--disable-mmap"]
+              "--disable-mmap", "--reserve-vram", "1.5"]
+    # --reserve-vram 1.5: 큰 편집 모델(Kontext 12B·Qwen-Image-Edit 20B)을 올려도 Windows 화면용 VRAM 1.5GB 는 남김 (모자라면 부분 적재로 느려질 뿐 OOM 없음)
     # 보안(#52): 이 PC 는 공인 IP 직결이라 "8188:8188" 은 인터넷 전체에 열림 -> 2026-11-28 채굴기 침입.
     #   호스트 쪽은 반드시 127.0.0.1 로만 연다 (cv 컨테이너는 compose 네트워크의 comfyui:8188 로 접근하므로 영향 없음)
     ports:
@@ -49,6 +53,33 @@ services:
       - ./comfy/models:/opt/ComfyUI/models         # 새로 받는 모델(flux2-vae 등)
       - ./data/generated:/opt/ComfyUI/output       # 생성 결과
       - ./comfy/input:/opt/ComfyUI/input           # 인페인팅용 원본/마스크
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  app:
+    # 로컬 웹 데모 (src/vlm/app.py): docker compose up app -> http://127.0.0.1:7860
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    image: cv-deepfake-vlm-app:latest
+    container_name: cv_demo_app
+    working_dir: /workspace
+    command: ["python", "-m", "src.vlm.app"]
+    environment:
+      - HF_HUB_OFFLINE=1        # 모델은 hf_cache 에서만 읽음
+      - TZ=Asia/Seoul
+      - PYTHONPATH=/workspace
+    # 보안(#52): 반드시 127.0.0.1 로만 연다 (공인 IP 직결 PC)
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - ./:/workspace
+      - ./hf_cache:/hf_cache
     deploy:
       resources:
         reservations:

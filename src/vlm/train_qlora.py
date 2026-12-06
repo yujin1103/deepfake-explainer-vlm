@@ -78,41 +78,52 @@ QUOTAS_V6 = {**QUOTAS_V4, "treasure_prev_*:crop": 150, "treasure_prev_*:full": 1
 #   ② 새 실제 사진 출처(LAION·Pexels)로 실제 쪽도 늘림  ③ 어려운 예제 우선 (HARD_SETS, score_hardness.py)
 QUOTAS_V7 = {
     **QUOTAS_V6,
+    # 장면(full) 뷰는 실제 사진 출처가 한정적(OpenFake 실제 full 340장 추가가 최대) -> AI full 을 늘리면 뷰별 클래스 비율이
+    # 63% 까지 치우침 (#43 의 '이 뷰면 AI 쪽' 사전확률). 우리 데이터의 예전 생성기(klein·SDXL) full 을 줄여 자리를 만들고
+    # OpenFake full 상한도 낮춰 AI full ≈ 52~53% 로 맞춤 (dry-run 으로 확인). 얼굴(crop) 뷰는 그대로도 균형.
+    "capstone:full": 120, "h1_klein:full": 150, "h1c_klein:full": 350,
+    "treasure_train_*:full": 80, "treasure_prev_*:full": 120,
     # 예전·티 나는 생성기: 소수만 (다양성 유지용)
-    "oftrain_fake_sd-1*:full": 30, "oftrain_fake_sd-1*:crop": 15,
-    "oftrain_fake_sd-2*:full": 30, "oftrain_fake_sd-2*:crop": 15,
-    "oftrain_fake_stable-diffusion-*:full": 20, "oftrain_fake_stable-diffusion-*:crop": 10,
-    "oftrain_fake_sdxl:full": 30, "oftrain_fake_sdxl:crop": 15,
-    "oftrain_fake_sdxl-turbo*:full": 15, "oftrain_fake_sdxl-turbo*:crop": 5,
-    "oftrain_fake_sd-turbo*:full": 15, "oftrain_fake_sd-turbo*:crop": 5,
-    "oftrain_fake_sd-xl-*:full": 15, "oftrain_fake_sd-xl-*:crop": 5,
+    "oftrain_fake_sd-1*:full": 12, "oftrain_fake_sd-1*:crop": 15,
+    "oftrain_fake_sd-2*:full": 12, "oftrain_fake_sd-2*:crop": 15,
+    "oftrain_fake_stable-diffusion-*:full": 8, "oftrain_fake_stable-diffusion-*:crop": 10,
+    "oftrain_fake_sdxl:full": 12, "oftrain_fake_sdxl:crop": 15,
+    "oftrain_fake_sdxl-turbo*:full": 5, "oftrain_fake_sdxl-turbo*:crop": 5,
+    "oftrain_fake_sd-turbo*:full": 5, "oftrain_fake_sd-turbo*:crop": 5,
+    "oftrain_fake_sd-xl-*:full": 5, "oftrain_fake_sd-xl-*:crop": 5,
     "oftrain_fake_tiny-*:full": 0, "oftrain_fake_tiny-*:crop": 0,
-    "oftrain_fake_playground*:full": 20, "oftrain_fake_playground*:crop": 10,
-    "oftrain_fake_kolors*:full": 20, "oftrain_fake_kolors*:crop": 10,
+    "oftrain_fake_playground*:full": 12, "oftrain_fake_playground*:crop": 10,
+    "oftrain_fake_kolors*:full": 12, "oftrain_fake_kolors*:crop": 10,
     # 실사풍 파인튜닝 (예전 구조지만 사진처럼 보이게 학습된 것)
-    "oftrain_fake_sdxl-*:full": 80, "oftrain_fake_sdxl-*:crop": 35,
-    "oftrain_fake_realvis*:full": 80, "oftrain_fake_realvis*:crop": 35,
-    "oftrain_fake_realistic*:full": 80, "oftrain_fake_realistic*:crop": 35,
-    "oftrain_fake_amateur*:full": 80, "oftrain_fake_amateur*:crop": 35,
+    "oftrain_fake_sdxl-*:full": 30, "oftrain_fake_sdxl-*:crop": 35,
+    "oftrain_fake_realvis*:full": 30, "oftrain_fake_realvis*:crop": 35,
+    "oftrain_fake_realistic*:full": 30, "oftrain_fake_realistic*:crop": 35,
+    "oftrain_fake_amateur*:full": 30, "oftrain_fake_amateur*:crop": 35,
     # 최신·사진풍 생성기: 많이
-    "oftrain_fake_flux*:full": 150, "oftrain_fake_flux*:crop": 50,
-    "oftrain_fake_gpt-image*:full": 150, "oftrain_fake_gpt-image*:crop": 50,
-    "oftrain_fake_dalle*:full": 150, "oftrain_fake_dalle*:crop": 50,
-    "oftrain_fake_ideogram*:full": 150, "oftrain_fake_ideogram*:crop": 50,
-    "oftrain_fake_hidream*:full": 150, "oftrain_fake_hidream*:crop": 50,
-    "oftrain_fake_imagen*:full": 150, "oftrain_fake_imagen*:crop": 50,
-    "oftrain_fake_grok*:full": 150, "oftrain_fake_grok*:crop": 50,
-    "oftrain_fake_mystic*:full": 150, "oftrain_fake_mystic*:crop": 50,
-    "oftrain_fake_chroma*:full": 150, "oftrain_fake_chroma*:crop": 50,
-    "oftrain_fake_sd-3*:full": 150, "oftrain_fake_sd-3*:crop": 50,
-    "oftrain_fake_midjourney*:full": 150, "oftrain_fake_midjourney*:crop": 50,
-    "oftrain_fake_*:full": 60, "oftrain_fake_*:crop": 25,          # 그 밖의 생성기
-    # 새 실제 사진 출처
+    "oftrain_fake_flux*:full": 60, "oftrain_fake_flux*:crop": 50,
+    "oftrain_fake_gpt-image*:full": 60, "oftrain_fake_gpt-image*:crop": 50,
+    "oftrain_fake_dalle*:full": 60, "oftrain_fake_dalle*:crop": 50,
+    "oftrain_fake_ideogram*:full": 60, "oftrain_fake_ideogram*:crop": 50,
+    "oftrain_fake_hidream*:full": 60, "oftrain_fake_hidream*:crop": 50,
+    "oftrain_fake_imagen*:full": 60, "oftrain_fake_imagen*:crop": 50,
+    "oftrain_fake_grok*:full": 60, "oftrain_fake_grok*:crop": 50,
+    "oftrain_fake_mystic*:full": 60, "oftrain_fake_mystic*:crop": 50,
+    "oftrain_fake_chroma*:full": 60, "oftrain_fake_chroma*:crop": 50,
+    "oftrain_fake_sd-3*:full": 60, "oftrain_fake_sd-3*:crop": 50,
+    "oftrain_fake_midjourney*:full": 60, "oftrain_fake_midjourney*:crop": 50,
+    "oftrain_fake_*:full": 20, "oftrain_fake_*:crop": 25,          # 그 밖의 생성기
+    # 새 실제 사진 출처 (가용분 전부)
     "oftrain_real_*:full": 700, "oftrain_real_*:crop": 350,
 }
-QUOTA_SETS = {"v1": QUOTAS, "v2": QUOTAS_V2, "v3": QUOTAS_V3, "v4": QUOTAS_V4, "v6": QUOTAS_V6, "v7": QUOTAS_V7}
+# v8: v7 + 부분 편집 보강 — v7 에서 부분 편집 비중이 6.2 -> 5.2% 로 줄며 탐지가 44 -> 35% 로 떨어졌다 (results 9.2절).
+#   학습 분할 원본만 써서 새로 만든 FLUX.2-klein 400 (h2b) + FLUX.1 Kontext [dev] 400 (h2k, 다른 계열의 편집 모델).
+#   얼굴(crop) 뷰 AI 가 800 늘어 클래스 비율이 58% 로 치우치지 않게 아카이브 실제 crop 을 1,200 -> 2,000 으로 (#43·#65). 나머지는 v7 과 같음
+QUOTAS_V8 = {**QUOTAS_V7, "h2b:crop": 400, "h2k:crop": 400, "archive:crop": 2000}
+QUOTA_SETS = {"v1": QUOTAS, "v2": QUOTAS_V2, "v3": QUOTAS_V3, "v4": QUOTAS_V4, "v6": QUOTAS_V6, "v7": QUOTAS_V7,
+              "v8": QUOTAS_V8}
 # 어려운 예제 우선 비율 (--hardness 를 줄 때만): AI 사진은 학습 전 모델이 '실제'라고 본 것, 실제 사진은 'AI'라고 본 것
 HARD_SETS = {"v7": {"oftrain_fake_*:*": 0.7, "oftrain_real_*:*": 0.5}}
+HARD_SETS["v8"] = HARD_SETS["v7"]
 
 
 def forward_loss(model, e, device, w_verdict_on: bool):

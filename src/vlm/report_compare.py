@@ -23,10 +23,12 @@ import pandas as pd
 from src.vlm.report import (COND_KR, COND_ORDER, FAKE_GROUPS, GRID, REAL_GROUPS, TEXT, TEXT2, group_of, md_table,
                             plt, setup_font)
 
-COLORS = {"zeroshot": "#f47230", "v1": "#00b894", "v2": "#f2a600", "v3": "#ee7fac", "v4": "#008a17", "v5": "#6a4ce2", "v6": "#ec4647"}
+COLORS = {"zeroshot": "#f47230", "v1": "#00b894", "v2": "#f2a600", "v3": "#ee7fac", "v4": "#008a17", "v5": "#6a4ce2", "v6": "#ec4647",
+          "v7": "#1f6fd1", "v8": "#0b3d91"}
 NAMES = {"zeroshot": "Qwen3-VL zero-shot", "v1": "QLoRA v1 (템플릿 fake)", "v2": "QLoRA v2 (+캡션 fake)",
          "v3": "QLoRA v3 (+생성기 다양화·VAE 쌍)", "v4": "QLoRA v4 (v3에서 VAE 쌍 제외)",
-         "v5": "QLoRA v5 (v4 + 보정 필터 증강)", "v6": "QLoRA v6 (v4 + 구세대 상용 3종)"}
+         "v5": "QLoRA v5 (v4 + 보정 필터 증강)", "v6": "QLoRA v6 (v4 + 구세대 상용 3종)",
+         "v7": "QLoRA v7 (v6 + OpenFake·어려운 예제)", "v8": "QLoRA v8 (v7 + 부분 편집 보강)"}
 
 
 def load_run(spec: str) -> pd.DataFrame:

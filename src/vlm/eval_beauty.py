@@ -82,7 +82,8 @@ def main() -> None:
     def r(p):
         p = np.asarray(p)
         return f"AI {100 * (p >= hi).mean():5.1f}% / 보류 {100 * ((p >= lo) & (p < hi)).mean():4.1f}% / 실제 {100 * (p < lo).mean():5.1f}%"
-    lines = [f"# 뷰티앱 보정 조건 ({'zero-shot, 기준 0.5' if args.zero_shot else f'v6, 운영 문턱 {lo}/{hi}'})", ""]
+    tag = Path(op["adapter"]).parent.name            # outputs/train/v7/adapter -> v7
+    lines = [f"# 뷰티앱 보정 조건 ({'zero-shot, 기준 0.5' if args.zero_shot else f'{tag}, 운영 문턱 {lo}/{hi}'})", ""]
     cols = ["p_beauty"] + ([] if args.zero_shot else ["jpeg90", "phoneedit"])
     for lab in ["real", "fake"]:
         g = base[base.label == lab]

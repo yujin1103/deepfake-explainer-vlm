@@ -69,7 +69,7 @@ def main() -> None:
 
     lo, hi = op["real_below"], op["ai_from"]
     jp = pred[pred.cond == "jpeg90"].set_index("id").p_vlm
-    lines = [f"# 인스타그램식 필터 조건 (v6, 판정 문턱 {lo}/{hi})", "",
+    lines = [f"# 인스타그램식 필터 조건 ({Path(op['adapter']).parent.name}, 판정 문턱 {lo}/{hi})", "",
              "| 필터 | 라벨 | n | AI 판정 | 보류 | 실제 | P 중앙값 |", "|---|---|---:|---:|---:|---:|---:|"]
     ref = base.assign(p=base.id.map(jp))
     for name, g in [("필터 없음 (JPEG 90)", ref)] + [(p, df[df.preset == p]) for p in args.presets]:

@@ -28,13 +28,19 @@
 | 외부 테스트 (이미지) | OpenFake v2 / v2.1 (최신 생성기·레딧 실사용·2026-11 추가분, CC-BY-NC-4.0) | https://huggingface.co/datasets/ComplexDataLab/OpenFake |
 | 외부 테스트 (AI 동영상) | ShareVeo3 (Veo 3, CC-BY-NC-4.0) | https://huggingface.co/datasets/WenhaoWang/ShareVeo3 |
 | 외부 테스트 (실제 동영상) | Ivy-Fake 동영상 테스트 (Kinetics-400 · MSR-VTT, Apache-2.0) | https://huggingface.co/datasets/AI-Safeguard/Ivy-Fake |
+| 외부 테스트 (딥페이크 동영상) | DF26 (2026, 720p 인물 발화 영상. 평가 전용·재배포 금지라 집계만 공개) | https://huggingface.co/datasets/DF26/DF26 |
+| v7 학습 추가 | OpenFake core/train v2.0 (생성기 다양화 + 실제 사진 LAION·Pexels. 테스트에 쓰는 생성기는 제외) | https://huggingface.co/datasets/ComplexDataLab/OpenFake |
 
 ## 최종 모델
-- **v6** (`outputs/train/v6/adapter`, LoRA 가중치는 데이터셋 링크에 포함) — v4 데이터 + 같은 회사의 구세대 상용 3종.
-- 판정 규칙 `configs/operating_point.json`: P(AI) 0.5 미만 실제 / 0.5~0.68 판단 보류 / 0.68 이상 AI.
-  0.68 = val 실제 사진 98% 분위수 (테스트 미사용, `src/vlm/operating_point.py`).
-- 테스트 3,652장 (처음 보는 상용 6종·오픈 4종 포함) JPEG 90: AUC 0.935, AI 탐지 78% / 실제 오판 2.2%.
-  보정앱 편집 실제 사진 오판 4.2% (보류 11.3%), 뷰티앱식 보정 1.8% (보류 4.5%).
+<!-- FINAL_MODEL -->
+- **v7** (`outputs/train/v7/adapter`, LoRA 가중치는 데이터셋 링크에 포함).
+- 판정 규칙 `configs/operating_point.json`: P(AI) 0.5 미만 실제 / 0.5~0.818 판단 보류 / 0.818 이상 AI. ai_from = val 실제 사진 451장 × 조건 jpeg90·phoneedit·beauty 점수의 98% 분위수 (출처 묶음 OpenFake 실제·julien·아카이브·웹 사진 × 조건마다 같은 가중, test 미사용).
+- 테스트 3,652장 (처음 보는 상용 6종·오픈 4종 포함) JPEG 90: AUC 0.947, AI 탐지 77% / 실제 오판 2.2%.
+  보정앱 편집 실제 사진 오판 3.4% (보류 13.1%), 뷰티앱식 보정 1.8% (보류 6.0%).
+<!-- /FINAL_MODEL -->
+- v6 → v7: v6 데이터 + OpenFake 학습 데이터 (테스트 생성기 제외) + 어려운 예제 우선. 판정 문턱은 두 모델 모두 같은 규칙으로 다시 정함 (v6 0.755 / v7 0.818, [#68](docs/troubleshooting.md)).
+- 외부 평가 (같은 규칙, AI 판정 %): OpenFake 2025 생성기 59.9 → 73.3, 레딧에 올라온 AI 이미지 42.5 → 67.2, FLUX.2-klein-9B 23.6 → 47.6, 2026 Civitai 80.1 → 85.5. DF26 동영상 AUC 0.727 → 0.761 (Kling 3.0 20 → 70%).
+- 한계: 부분 편집 탐지 44 → 35%, 가장 사진 같은 Ideogram 4 는 17%. 상세: [docs/results_vlm.md](docs/results_vlm.md) 9·10절.
 
 ## 파이프라인
 ```
@@ -58,15 +64,22 @@
 [v3] src/gen/vae_recon.py            VAE 정렬 쌍 (real 뷰 -> VAE 인코딩·디코딩, 내용 같고 디코더 흔적만 다름)
      src/data/download_treasure.py --skip-first / --inspect-styles   학습용 다른 오픈 생성기
 [O]  src/vlm/operating_point.py      최종 판정 규칙 (val 실제 사진 98% 분위수, 테스트 미사용) -> configs/operating_point.json
+     src/vlm/score_val_real.py       문턱용 val 실제 사진: 출처 묶음별로 고르게 × 그대로·보정앱·뷰티 보정 (--val-real, #68)
+     src/vlm/compare_ops.py          두 모델을 각자의 문턱으로 나란히 비교 (저장된 점수만 다시 집계, GPU 불필요)
      src/vlm/pick_demo.py            데모용 테스트 이미지 고르기 (기능별 대표 예시 + seed 고정 무작위)
      src/vlm/explain.py              데모: 이미지·동영상 -> 판정·근거 bbox·설명 그림 (학습 뷰와 같은 전처리)
 [X]  src/data/download_openfake.py   외부 테스트 OpenFake (원본 바이트 그대로)
      src/vlm/eval_external.py        외부·최신 생성기 평가 (생성기 계열 표시, '진짜 같은 AI 사진' 부분집합)
      src/vlm/eval_beauty.py          뷰티앱 보정 조건 (턱 깎기·눈 키우기·피부 보정·화이트닝, src/data/sns.py op_beauty)
-     src/vlm/eval_video.py           동영상: 프레임 8장 -> 학습 뷰 -> P(AI) 평균
-scripts/phase_*.sh                   단계 실행 묶음 (a: 성인 필터 / b_*: smoke·teacher / c: v1 학습·평가 / d: v2 / e: v3 / f: v4 / g: v5 / h: v6)
-scripts/demo_v6.sh, eval_beauty.sh   데모 렌더 / 뷰티앱 조건 평가
+     src/vlm/eval_video.py           동영상: 프레임 8장 -> 학습 뷰 -> P(AI) 평균 (--df26: DF26 딥페이크 동영상)
+     src/vlm/eval_filters.py         인스타그램식 필터 7종 (필터만 씌운 실제 사진을 AI 로 오판하나)
+[v7] src/vlm/score_hardness.py       어려운 예제 점수 (학습 전 모델 P(AI)) -> train_qlora.py --quota-set v7 --hardness
+[App] src/vlm/app.py                 로컬 웹 데모 (이미지·동영상 끌어다 놓기 -> 판정·P(AI)·근거·설명, docker/app/Dockerfile)
+scripts/phase_*.sh                   단계 실행 묶음 (a: 성인 필터 / b_*: smoke·teacher / c: v1 학습·평가 / d: v2 / e: v3 / f: v4 / g: v5 / h: v6 / i: v7)
+scripts/demo_v6.sh, demo_v7.sh, eval_beauty.sh   데모 렌더 / 뷰티앱 조건 평가
 scripts/dl_external.sh, dl_latest.sh, dl_video_real.sh, gpu_queue.sh   외부 데이터 다운로드 -> GPU 평가 순서대로
+scripts/dl_v7.sh, dl_df26.sh, gpu_queue3.sh, gpu_queue4.sh   v7 학습 데이터·DF26 다운로드 -> 남은 평가 -> v7 -> DF26 평가
+scripts/phase_i2.sh, gpu_queue5.sh, final_v7.sh   v7 외부 재평가 (#66) / 최종 문턱으로 요약 다시 만들기 + 데모 렌더
 ```
 
 ## 실행 환경
@@ -76,6 +89,7 @@ copy .env.example .env        # HF_TOKEN
 docker compose build
 docker compose up -d comfyui   # 생성 서버 (Forge 모델 재사용, --disable-metadata --disable-mmap)
 docker compose run --rm cv bash
+docker compose up app          # 웹 데모 -> http://127.0.0.1:7860 (GPU 약 9GB: 학습·평가와 동시에 띄우지 않는다)
 ```
-결과: [docs/results_vlm.md](docs/results_vlm.md) · 문제/해결 기록: [docs/troubleshooting.md](docs/troubleshooting.md) ·
+결과: [docs/results_vlm.md](docs/results_vlm.md) · 문제/해결 기록: [docs/troubleshooting.md](docs/troubleshooting.md) · 부분 편집 데이터 만들기: [docs/PARTIAL_EDIT_GUIDE.md](docs/PARTIAL_EDIT_GUIDE.md) ·
 **코드 안내서 (처음 읽을 때): [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md)**

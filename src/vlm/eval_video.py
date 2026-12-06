@@ -133,8 +133,10 @@ def main() -> None:
     lo, hi = op["real_below"], op["ai_from"]
     real_cal = ok[(ok.label == "real") & (ok.split == "calib")]
     t_vid = float(np.quantile(real_cal.p_mean, 0.98)) if len(real_cal) else hi
-    lines = [f"# 동영상 (프레임 {args.frames}장 평균, v6)", "",
-             f"- 이미지 운영 문턱: {lo} 미만 실제 / {lo}~{hi} 보류 / {hi} 이상 AI",
+    tag = Path(op["adapter"]).parent.name            # outputs/train/v7/adapter -> v7
+    rule = f"{lo} 미만 실제 / {hi} 이상 AI (보류 구간 없음)" if lo == hi else f"{lo} 미만 실제 / {lo}~{hi} 보류 / {hi} 이상 AI"
+    lines = [f"# 동영상 (프레임 {args.frames}장 평균, {tag})", "",
+             f"- 이미지 운영 문턱: {rule}",
              f"- 동영상용 문턱(실제 클립 calib 절반의 98% 분위수): {t_vid:.3f} -> test 절반에서 평가", ""]
     lines.append("| 출처 | 라벨 | 클립 | 해상도(중앙값) | 얼굴 프레임 | AI% (이미지 문턱) | 보류% | 실제% | AI% (동영상 문턱, test 절반) | P 중앙값 | AUC vs 실제 |")
     lines.append("|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|")
