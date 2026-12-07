@@ -44,7 +44,9 @@ def build_target(row: dict, evidence: list[str], op: str | None) -> str:
     if row["label"] == "real":
         d = {"판정": VERDICT["real"], "조작 유형": "없음", "근거": []}
         expl = "생성이나 편집의 흔적이 관찰되지 않아 실제 사진으로 판단됩니다."
-    elif row.get("source") == "h2" and isinstance(row.get("bbox"), str):
+    # 부분 편집은 출처(source)가 아니라 group 으로 판별: v8 의 h2b·h2k 도 group 'h2' (#71: source == 'h2' 로 비교해서
+    # 새 부분 편집 733장이 '전체 생성·근거 없음' 정답으로 학습됐음)
+    elif row.get("group") == "h2" and isinstance(row.get("bbox"), str):
         region = row["region_kr"]
         d = {"판정": VERDICT["fake"], "조작 유형": "부분 편집",
              "근거": [{"부위": region, "위치": json.loads(row["bbox"]), "관찰": f"{region} 영역이 AI로 다시 그려졌습니다"}]}

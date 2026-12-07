@@ -31,7 +31,7 @@ H1(템플릿 프롬프트로 만든 가상 인물)이다 (`scripts/viz_h2_masks.
 
 ## 2. 단계별로
 
-### ① 원본 거르기 — `main()` ([generate_h2.py:223](../src/gen/generate_h2.py#L223))
+### ① 원본 거르기 — `main()` ([generate_h2.py:228](../src/gen/generate_h2.py#L228))
 | 조건 | 이유 | 코드 |
 |---|---|---|
 | 성인으로 판정된 사진만 | 미성년자 사진 편집 방지. Qwen3-VL-4B 에게 "아이·10대인가?"를 묻고 P(예) ≤ 0.15 만 허용 (애매하면 제외) | [`src/vlm/filter_adults.py`](../src/vlm/filter_adults.py) → `data/manifests/h2_adult_ok.txt` |
@@ -47,7 +47,7 @@ MTCNN 이 얼굴 상자와 랜드마크 5점(왼눈·오른눈·코·입 왼쪽�
 
 ### ③ 부위와 지시문 고르기 — `REGIONS` ([generate_h2.py:39](../src/gen/generate_h2.py#L39)), `REGION_WEIGHTS` ([:65](../src/gen/generate_h2.py#L65))
 부위는 가중치(눈 0.3 · 입 0.3 · 머리카락 0.2 · 배경 0.2)로 고르고, 그 부위의 지시문 4개 중 하나를 고른다.
-모든 지시문 끝에 `SUFFIX` ([:76](../src/gen/generate_h2.py#L76)) " Keep the person's identity and everything else unchanged. Photorealistic photo." 를 붙인다.
+모든 지시문 끝에 `SUFFIX` ([:78](../src/gen/generate_h2.py#L78)) " Keep the person's identity and everything else unchanged. Photorealistic photo." 를 붙인다.
 
 | 부위 | 편집 지시문 (모델에 주는 문장) |
 |---|---|
@@ -58,7 +58,7 @@ MTCNN 이 얼굴 상자와 랜드마크 5점(왼눈·오른눈·코·입 왼쪽�
 
 (실제 문장은 영어. 예: "Make the person's eyes closed.") 무작위 seed 도 이때 정해져 meta 에 남는다 (같은 seed 면 같은 결과).
 
-### ④ 마스크 만들기 — `region_mask()` ([:85](../src/gen/generate_h2.py#L85)), `soft()` ([:111](../src/gen/generate_h2.py#L111))
+### ④ 마스크 만들기 — `region_mask()` ([:87](../src/gen/generate_h2.py#L87)), `soft()` ([:113](../src/gen/generate_h2.py#L113))
 눈 사이 거리 `d` 와 얼굴 상자(폭 `fw`, 높이 `fh`)를 기준으로 타원을 그린다. 얼굴 크기가 달라도 비율이 같다.
 
 | 부위 | 모양 |
@@ -79,9 +79,9 @@ MTCNN 이 얼굴 상자와 랜드마크 5점(왼눈·오른눈·코·입 왼쪽�
 
 | 편집 모델 | 함수 | 설정 | 쓰는 곳 |
 |---|---|---|---|
-| FLUX.2-klein-4B | `workflow()` ([:115](../src/gen/generate_h2.py#L115)) | `ReferenceLatent` 로 원본 참조, 4 step, CFG 1 | 기존 H2 (v1~v7) · v8 학습 보강 h2b |
-| FLUX.1 Kontext [dev] 12B (fp8) | `workflow_kontext()` ([:148](../src/gen/generate_h2.py#L148)) | `ReferenceLatent` + `FluxGuidance` 2.5, euler 20 step | v8 학습 보강 h2k · 추가 테스트 h2k_test |
-| Qwen-Image-Edit-2509 20B (fp8 + 4-step Lightning LoRA) | `workflow_qwen()` ([:181](../src/gen/generate_h2.py#L181)) | `TextEncodeQwenImageEditPlus` 로 원본 참조, 4 step, CFG 1 | **추가 테스트 전용** (h2q_test) |
+| FLUX.2-klein-4B | `workflow()` ([:117](../src/gen/generate_h2.py#L117)) | `ReferenceLatent` 로 원본 참조, 4 step, CFG 1 | 기존 H2 (v1~v7) · v8 학습 보강 h2b |
+| FLUX.1 Kontext [dev] 12B (fp8) | `workflow_kontext()` ([:150](../src/gen/generate_h2.py#L150)) | `ReferenceLatent` + `FluxGuidance` 2.5, euler 20 step | v8 학습 보강 h2k · 추가 테스트 h2k_test |
+| Qwen-Image-Edit-2509 20B (fp8, 4-step Lightning LoRA 를 미리 합친 파일) | `workflow_qwen()` ([:183](../src/gen/generate_h2.py#L183)) | `TextEncodeQwenImageEditPlus` 로 원본 참조, 4 step, CFG 1 | **추가 테스트 전용** (h2q_test) |
 
 ComfyUI 는 `--disable-metadata` 로 실행한다. PNG 안에 프롬프트·워크플로가 박히면 '메타데이터 = AI' 라는 지름길이 생기기 때문이다.
 
@@ -90,7 +90,7 @@ ComfyUI 는 `--disable-metadata` 로 실행한다. PNG 안에 프롬프트·워�
 그래서 눈·입 편집이면 사진의 90% 이상이 진짜 픽셀이다. 탐지기 입장에서는 가장 어려운 가짜이고, 실제로 학습 전 모델은 9% 만 잡는다.
 마스크 안 평균 픽셀 변화량(`delta`, 0~255)도 기록해 편집이 실제로 일어났는지 확인한다.
 
-### ⑦ 크롭과 정답 상자 — `norm_bbox()` ([:212](../src/gen/generate_h2.py#L212))
+### ⑦ 크롭과 정답 상자 — `norm_bbox()` ([:217](../src/gen/generate_h2.py#L217))
 학습 뷰와 같은 얼굴 크롭(얼굴 상자 1.3배 정사각형 → 384×384)을 저장하고, 마스크가 크롭 안에서 차지하는 범위를
 크롭 기준 0~1000 좌표 `[x1, y1, x2, y2]` 로 바꿔 정답 상자로 쓴다 (Qwen-VL 의 위치 표기 관례).
 
@@ -125,6 +125,9 @@ ComfyUI 는 `--disable-metadata` 로 실행한다. PNG 안에 프롬프트·워�
 | `h2q_test` | Qwen-Image-Edit | test 만 | 150 | 추가 테스트: 처음 보는 최신 편집 모델 (학습 X) |
 
 - Qwen-Image-Edit 는 테스트 생성기 Qwen-Image 와 같은 계열이라 학습용으로는 만들지 않는다. 코드가 `--only-split test` 가 아니면 멈춘다.
+- Qwen-Image-Edit 는 LoRA 를 미리 합친 fp8 파일을 쓴다 (`src/gen/bake_lora.py`): 모델이 16GB VRAM 에 다 안 들어가면 ComfyUI 가 RAM 쪽 가중치에
+  LoRA 를 매 단계 다시 합쳐 장당 9분 넘게 걸렸다. 미리 합칠 때는 fp8 '확률적 반올림'이 필요하다 (가장 가까운 값으로 반올림하면 LoRA 가 사라짐, #73).
+  RAM 도 약 32GB 필요해 WSL2 메모리를 48GB 로 올렸다 (#72). 결과: 장당 24초, 150장 59분.
 - 얼굴 뷰에 AI 가 800장 늘어나는 만큼 아카이브 실제 얼굴도 1,200 → 2,000 으로 늘려 클래스 비율 50% 를 유지한다 (`QUOTAS_V8`).
 - 실행: `scripts/dl_kontext.sh`·`dl_qwen_edit.sh` (모델) → `filter_adults --n 6000` (허용 목록 확장) → `scripts/phase_j_gen.sh` (생성) → `scripts/phase_j.sh` (학습·평가).
 

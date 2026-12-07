@@ -55,7 +55,9 @@ def build_views(meta: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
     mtcnn = MTCNN(keep_all=True, device="cuda" if torch.cuda.is_available() else "cpu")
     out = []
     for (config, label, model), g in meta.groupby(["config", "label", "model"], sort=True):
-        name = sid(f"ext_{config}_{model}")
+        # 실제 묶음은 이름에 label 을 넣는다 (#74: reddit 은 AI·실제 모두 model 'reddit' 이라 같은 캐시를 써서
+        # 실제 400장 대신 AI 뷰가 한 번 더 들어갔음). AI 묶음 이름은 예전 결과와 id 를 맞추려고 그대로 둔다
+        name = sid(f"ext_{config}_{model}" if label == "fake" else f"ext_{config}_{label}_{model}")
         cache = Path("data/views/_meta") / f"{name}.csv"
         if cache.exists():
             df = pd.read_csv(cache)
@@ -71,7 +73,9 @@ def build_views(meta: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
             df.to_csv(cache, index=False, encoding="utf-8-sig")
         df["config"], df["model"], df["n_input"] = config, model, len(g)
         out.append(df)
-    return pd.concat(out, ignore_index=True)
+    views = pd.concat(out, ignore_index=True)
+    assert not views.id.duplicated().any(), f"뷰 id 중복 {views.id.duplicated().sum()}개 (#74)"
+    return views
 
 
 def auc(y, p) -> float:

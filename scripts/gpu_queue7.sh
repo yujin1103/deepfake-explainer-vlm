@@ -23,14 +23,22 @@ echo "[queue7] $(date +%H:%M) phase_j 끝: $(tail -1 outputs/logs/phase_j.log) /
 for v in v8 v7; do
     [ "$v" = v8 ] && ! has_v8 && { echo "[queue7] v8 문턱 없음 -> v8 동영상 건너뜀"; continue; }
     op=configs/operating_point_${v}b.json
+    # 다시 돌릴 때(12/7 Qwen OOM 뒤) 이미 끝난 결과(summary.md)는 건너뜀
+    [ -f "outputs/eval_video_native/$v/summary.md" ] || \
     run "native_$v" python -m src.vlm.eval_video_native --op "$op" --frame-clips "outputs/eval_video/$v/clips.csv" \
         --out "outputs/eval_video_native/$v"
+    [ -f "outputs/eval_video_native/${v}_df26/summary.md" ] || \
     run "native_${v}_df26" python -m src.vlm.eval_video_native --df26 data/external/df26 --op "$op" \
         --frame-clips "outputs/eval_video/${v}_df26/clips.csv" --out "outputs/eval_video_native/${v}_df26"
 done
 
 # 2) Qwen-Image-Edit-2509 부분 편집 시험 문제 (테스트 분할 원본만, 학습에 절대 안 넣음): 2장 시험 생성 -> 150장
-docker compose up -d comfyui
+#   Qwen-Image-Edit(fp8 20GB)는 기본 설정(--disable-mmap, 모델을 RAM 에 통째로)에서 텍스트 인코더 8GB 와 합쳐 RAM ~32GB 가 필요
+#   -> WSL2 메모리가 기본값(호스트 RAM 의 절반 = 31.9GB)이면 적재 중 OOM. %USERPROFILE%\.wslconfig 의 memory=48GB 로 해결 (12/7)
+#   (mmap 으로 읽게 바꿔 보았으나 E: 바인드 마운트에서 장당 13분 + 두 번째 장에서 CUDA 오류로 ComfyUI 종료 -> --disable-mmap 유지)
+#   장당 9~12분 걸린 원인 = RAM 에 둔 가중치의 LoRA 를 ComfyUI 가 매 단계 다시 합침 -> LoRA 를 미리 합친 모델 사용 (src/gen/bake_lora.py)
+#   + 계산용 VRAM 여유 5GB 안전 장치 (docker/comfyui/compose.qwen.yml)
+docker compose -f docker-compose.yml -f docker/comfyui/compose.qwen.yml up -d comfyui
 until curl -s http://127.0.0.1:8188/ > /dev/null; do sleep 10; done
 if run qwen_smoke python -m src.gen.generate_h2 --tag h2q_smoke --model qwen --only-split test --n 2 --seed 99 \
         --exclude-meta $M/h2/meta.jsonl $M/h2k_test/meta.jsonl \

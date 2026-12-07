@@ -11,9 +11,9 @@ services:
     shm_size: "16gb"          # DataLoader worker 공유메모리 부족(Bus error) 방지
     environment:
       - HF_TOKEN=${HF_TOKEN:-}  # Treasure(게이트 데이터셋) 다운로드용. .env 에 넣는다
-      # 모델이 이미 hf_cache 에 있으면 인터넷 확인 없이 캐시만 사용 (토큰이 바뀌거나 무효여도 학습·평가가 안 멈추게).
-      # 다운로드할 때만: docker compose run -e HF_HUB_OFFLINE=0 cv ...
-      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}
+      # 기본은 온라인: 처음 실행하면 모델(Qwen3-VL-8B 등)을 hf_cache 로 받는다.
+      # 다 받은 뒤 캐시만 쓰려면 (토큰이 바뀌거나 무효여도 학습·평가가 안 멈추게, #64): .env 에 HF_HUB_OFFLINE=1
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
       - TZ=Asia/Seoul
       - PYTHONPATH=/workspace   # scripts/*.py 에서도 src 패키지 import
     volumes:
@@ -71,7 +71,7 @@ services:
     working_dir: /workspace
     command: ["python", "-m", "src.vlm.app"]
     environment:
-      - HF_HUB_OFFLINE=1        # 모델은 hf_cache 에서만 읽음
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}   # 처음엔 모델을 받음. 받은 뒤 캐시만 읽으려면 .env 에 HF_HUB_OFFLINE=1
       - TZ=Asia/Seoul
       - PYTHONPATH=/workspace
     # 보안(#52): 반드시 127.0.0.1 로만 연다 (공인 IP 직결 PC)

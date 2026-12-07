@@ -58,8 +58,11 @@ step report_compare python -m src.vlm.report_compare \
 #   기존 평가(evaluate·외부·동영상)는 v7 과 점수를 그대로 비교하려고 배치 4 유지 (배치가 바뀌면 bf16 패딩 차이로 점수가 0.01~0.02 흔들림)
 step h2k_v8 python -m src.vlm.eval_h2_extra --bs 8 --gen-bs 8 --meta data/generated/h2k_test/meta.jsonl --op $OP8 \
     --pred outputs/eval/v8/predictions.csv --out outputs/eval_h2_extra/v8_kontext
+# v7·v6 결과는 v8 과 무관 -> 이미 끝난 결과(summary.md)가 있으면 건너뜀 (#71 재학습 때 15분 절약)
+[ -f outputs/eval_h2_extra/v7_kontext/summary.md ] || \
 step h2k_v7 python -m src.vlm.eval_h2_extra --bs 8 --gen-bs 8 --meta data/generated/h2k_test/meta.jsonl --op configs/operating_point_v7b.json \
     --pred outputs/eval/v7/predictions.csv --out outputs/eval_h2_extra/v7_kontext
+[ -f outputs/eval_h2_extra/v6_kontext/summary.md ] || \
 step h2k_v6 python -m src.vlm.eval_h2_extra --bs 8 --gen-bs 8 --meta data/generated/h2k_test/meta.jsonl --op configs/operating_point_v6b.json \
     --pred outputs/eval/v6/predictions.csv --out outputs/eval_h2_extra/v6_kontext
 # 외부·조건·동영상 (v7 과 같은 데이터)

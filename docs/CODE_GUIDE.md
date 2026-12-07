@@ -16,8 +16,9 @@
 
 - 모든 코드는 Docker 컨테이너 `cv` 안에서 돈다 (`docker compose run --rm cv ...`). 생성은 `comfyui` 컨테이너에 HTTP 로 요청한다.
 - 실행 묶음은 `scripts/*.sh`, 실제 로직은 `src/**.py`.
-- 최종 모델: `outputs/train/v7/adapter` (LoRA 가중치) + 판정 규칙 `configs/operating_point.json` (0.5 미만 실제 / 0.5~0.818 보류 / 0.818 이상 AI).
-  v6 의 예전 규칙은 `operating_point_v6.json` (0.68), 같은 새 규칙으로 정한 v6 는 `operating_point_v6b.json` (0.755), 예전 규칙의 v7 은 `operating_point_v7.json` (0.5, #68).
+- 최종 모델: `outputs/train/v8/adapter` (LoRA 가중치) + 판정 규칙 `configs/operating_point.json` (0.5 미만 실제 / 0.5~0.679 보류 / 0.679 이상 AI, `operating_point_v8b.json` 과 같음).
+  이전 최종 v7 은 `operating_point_v7b.json` (0.818). v6 의 예전 규칙은 `operating_point_v6.json` (0.68), 같은 새 규칙으로 정한 v6 는 `operating_point_v6b.json` (0.755),
+  예전 규칙의 v7 은 `operating_point_v7.json` (0.5, #68), 버그판 v8 은 `operating_point_v8_bug.json` (0.731, #71).
 
 ## 2. 폴더 구조
 
@@ -28,7 +29,7 @@ Cv_project/
 ├─ docker/                   Dockerfile 2개 + requirements.txt (PyTorch 2.7.1 + CUDA 12.8, RTX 5080 용)
 ├─ configs/
 │  ├─ comfy/extra_model_paths.yaml   ComfyUI 가 찾을 모델 경로
-│  └─ operating_point.json           최종 판정 규칙 (0.5 미만 실제 / 0.5~0.68 보류 / 0.68 이상 AI)
+│  └─ operating_point.json           최종 판정 규칙 (v8: 0.5 미만 실제 / 0.5~0.679 보류 / 0.679 이상 AI) + 버전별 operating_point_v*.json
 ├─ src/
 │  ├─ data/                  데이터 수집·전처리
 │  │  ├─ download_treasure.py     상용·오픈 생성기 이미지 (Treasure, 게이트 데이터셋)
@@ -89,17 +90,17 @@ Cv_project/
 | G2 | `scripts/phase_a.sh` → `python -m src.gen.generate_h2` | 성인 필터 → 부분 편집 | `data/generated/h2/` + 정답 bbox |
 | V | `python -m src.vlm.build_pool` | 얼굴 384 / 장면 768 뷰, 출처별 분할 | `data/views/`, `data/manifests/pool*.csv` |
 | T | `scripts/phase_b*.sh` | teacher 라벨링, 유도 질문 실험, 항목 신뢰도 | `data/manifests/teacher*.json*`, `docs/results_teacher.md` |
-| 학습·평가 v1~v7 | `scripts/phase_c.sh` … `phase_i.sh` | 버전별 학습 → 평가 → 그림 | `outputs/train/vN/`, `outputs/eval/vN/`, `outputs/report_*` |
-| 문턱 | `python -m src.vlm.score_val_real --adapter outputs/train/v7/adapter --out outputs/eval/v7/val_real_scores.csv` → `python -m src.vlm.operating_point --eval outputs/eval/v7 --adapter outputs/train/v7/adapter --val-real outputs/eval/v7/val_real_scores.csv` | val 실제 사진(출처 묶음별로 고르게 × 그대로·보정앱·뷰티 보정)의 98% 분위수 → 판정 규칙 (#68) | `configs/operating_point.json` |
-| 데모 | `scripts/demo_v7.sh` (v6: `demo_v6.sh`) | 테스트 이미지 골라 렌더 + 평가 점수 재현 확인 | `outputs/demo/*.jpg` (v6: `outputs/demo_v6/`) |
-| 최종 요약 | `scripts/final_v7.sh` | 최종 문턱으로 외부·조건·동영상 요약 다시 만들기 + 데모 렌더 | `outputs/eval_*/v7*/summary.md` |
-| 두 모델 비교 | `python -m src.vlm.compare_ops --a v6=configs/operating_point_v6b.json --b v7=configs/operating_point_v7b.json --out outputs/eval/compare_v6b_v7b.md` | 저장된 점수로 각자 문턱에서 다시 집계 (GPU 불필요) | `outputs/eval/compare_v6b_v7b.md` |
+| 학습·평가 v1~v8 | `scripts/phase_c.sh` … `phase_j.sh` | 버전별 학습 → 평가 → 그림 | `outputs/train/vN/`, `outputs/eval/vN/`, `outputs/report_*` |
+| 문턱 | `python -m src.vlm.score_val_real --adapter outputs/train/v8/adapter --out outputs/eval/v8/val_real_scores.csv` → `python -m src.vlm.operating_point --eval outputs/eval/v8 --adapter outputs/train/v8/adapter --val-real outputs/eval/v8/val_real_scores.csv --out configs/operating_point_v8b.json` | val 실제 사진(출처 묶음별로 고르게 × 그대로·보정앱·뷰티 보정)의 98% 분위수 → 판정 규칙 (#68) | `configs/operating_point.json` |
+| 데모 | `scripts/demo_v8.sh` (v7: `demo_v7.sh`, v6: `demo_v6.sh`) → `python scripts/demo_sheet.py` (모음 그림) | 테스트 이미지 골라 렌더 + 평가 점수 재현 확인 → 사람이 실존 인물 닮음을 눈으로 확인 | `outputs/demo/*.jpg` (v7: `outputs/demo_v7/`, v6: `outputs/demo_v6/`), 확인된 것만 `outputs/demo_vetted/` (GitHub) |
+| 최종 요약 | v8: `phase_j.sh` 가 문턱(v8b)을 먼저 정하고 그 문턱으로 외부·조건·동영상 평가 · v7: `scripts/final_v7.sh` (문턱을 나중에 바꿔 요약을 다시 만듦) | 최종 문턱 기준 요약 | `outputs/eval_*/v8*/summary.md` |
+| 두 모델 비교 | `python -m src.vlm.compare_ops --a v7=configs/operating_point_v7b.json --b v8=configs/operating_point_v8b.json --out outputs/eval/compare_v7b_v8b.md` | 저장된 점수로 각자 문턱에서 다시 집계 (GPU 불필요) | `outputs/eval/compare_v7b_v8b.md` (v6 vs v7: `compare_v6b_v7b.md`) |
 | 추가 평가 | `scripts/eval_beauty.sh`, `dl_external.sh`·`dl_latest.sh`·`dl_video_real.sh` → `gpu_queue.sh` | 뷰티앱 · OpenFake · 2026 생성기 · 동영상 | `outputs/eval_beauty/`, `outputs/eval_external/`, `outputs/eval_video/` |
 | 필터 평가 | `python -m src.vlm.eval_filters --out outputs/eval_filters/v6` | 인스타그램식 필터 7종을 실제 사진에 걸어 오판 확인 | `outputs/eval_filters/` |
 | v7 | `scripts/dl_v7.sh` → `build_pool --include-v7` → `scripts/phase_i.sh` | OpenFake 학습 데이터 + 어려운 예제 우선 → 학습 → 평가 → v7 문턱 → 외부 재평가 | `outputs/train/v7/`, `outputs/eval/v7/`, `configs/operating_point_v7.json` |
 | DF26 동영상 | `scripts/dl_df26.sh` → `gpu_queue4.sh` (`eval_video --df26`) | 2026 딥페이크 동영상 (평가 전용, 집계만 공개) | `outputs/eval_video/v6_df26/`, `v7_df26/` |
-| v8 | `scripts/dl_kontext.sh` → `gpu_queue6.sh` (`phase_j_gen.sh` → `phase_j.sh`) | 부분 편집 보강 (klein 400 + FLUX.1 Kontext 400, 학습 분할 원본만) → 학습 → 평가 → v8 문턱 → Kontext 부분 편집 테스트 150 (v6·v7·v8) → 외부 재평가 → v7 과 비교 | `outputs/train/v8/`, `outputs/eval/v8/`, `outputs/eval_h2_extra/`, `outputs/eval/compare_v7b_v8b.md` |
-| 추가 실험 | `scripts/dl_qwen_edit.sh` → `gpu_queue7.sh` | 동영상 그대로 넣기 (`eval_video_native`) · Qwen-Image-Edit 부분 편집 시험 150 (테스트 전용) · 단서 분석 (`cue_analysis`) | `outputs/eval_video_native/`, `outputs/eval_h2_extra/*_qwen/`, `outputs/cue/` |
+| v8 | `scripts/dl_kontext.sh` → `gpu_queue6.sh` (`phase_j_gen.sh` → `phase_j.sh`), #71 뒤 재학습은 `scripts/retrain_v8.sh` | 부분 편집 보강 (klein 400 + FLUX.1 Kontext 400, 학습 분할 원본만) → 학습 → 평가 → v8 문턱 → Kontext 부분 편집 테스트 150 (v6·v7·v8) → 외부 재평가 → v7 과 비교 | `outputs/train/v8/`, `outputs/eval/v8/`, `outputs/eval_h2_extra/`, `outputs/eval/compare_v7b_v8b.md` |
+| 추가 실험 | `scripts/dl_qwen_edit.sh` → `python -m src.gen.bake_lora …` (LoRA 미리 합치기, #73) → `gpu_queue7.sh` (`rerun_q78.sh`), `scripts/reddit_real.sh` | 동영상 그대로 넣기 (`eval_video_native`) · Qwen-Image-Edit 부분 편집 시험 150 (테스트 전용, ComfyUI 는 `docker/comfyui/compose.qwen.yml` 덧씌움) · 단서 분석 (`cue_analysis`) · 레딧 실제 사진 (#74) | `outputs/eval_video_native/`, `outputs/eval_h2_extra/*_qwen/`, `outputs/cue/`, `outputs/eval_external/*_reddit/` |
 | 서명 확인 | `python -m src.vlm.provenance --scan data/external/openfake/core/fake/*` | AI 원본 파일에 남은 C2PA 서명·IPTC 표시 집계 (웹 데모 1단계와 같은 함수) | `outputs/provenance/summary.md` |
 | 웹 데모 | `docker compose up app` | 브라우저(http://127.0.0.1:7860)에 이미지·동영상을 끌어다 놓으면 판정·근거·설명 | 화면 (발표 영상 녹화용) |
 
@@ -125,11 +126,13 @@ Cv_project/
 | 예전 탐지기의 실패 | `src/eval/vit_failure_repro.py` | `docs/results_vit_repro.md` |
 | 데이터셋 구축 · 생성 프롬프트 | `src/gen/*`, `src/vlm/build_pool.py` | `data/generated/*/meta.jsonl` |
 | 설명 라벨 | `src/vlm/teacher_checklist.py`, `sft_data.py` | `docs/results_teacher.md`, `outputs/report_v6/fig_teacher.png` |
-| 모델과 학습 | `src/vlm/qwen.py`, `train_qlora.py` | `outputs/train/v7/args.json`, `log.jsonl` |
-| v1 → v7 | `scripts/phase_c~i.sh`, `report_compare.py` | `outputs/report_compare/`, `outputs/report_compare_v7/` |
-| 최종 결과 · 보정앱 · 진짜 같은 AI 사진 | `evaluate.py`, `eval_beauty.py`, `compare_ops.py` | `outputs/eval/v7/`, `outputs/eval_beauty/`, `outputs/eval/compare_v6b_v7b.md`, `docs/results_vlm.md` 9절 |
-| 외부·최신·동영상 | `eval_external.py`, `eval_video.py`, `eval_filters.py` | `outputs/eval_external/`, `outputs/eval_video/`, `outputs/eval_filters/`, `docs/results_vlm.md` 10절 |
-| 데모 | `explain.py`, `pick_demo.py` | `outputs/demo/` |
+| 모델과 학습 | `src/vlm/qwen.py`, `train_qlora.py` | `outputs/train/v8/args.json`, `log.jsonl` |
+| v1 → v8 | `scripts/phase_c~j.sh`, `report_compare.py` | `outputs/report_compare/`, `outputs/report_compare_v7/`, `outputs/report_compare_v8/` |
+| 최종 결과 · 보정앱 · 진짜 같은 AI 사진 | `evaluate.py`, `eval_beauty.py`, `compare_ops.py` | `outputs/eval/v8/`, `outputs/eval_beauty/`, `outputs/eval/compare_v7b_v8b.md`, `docs/results_vlm.md` 9절(v7)·10절(v8) |
+| 부분 편집 시험 (처음 보는 편집 모델) | `generate_h2.py --model qwen`, `bake_lora.py`, `eval_h2_extra.py` | `outputs/eval_h2_extra/*_qwen/`, `*_kontext/`, `docs/results_vlm.md` 10.4절 |
+| 외부·최신·동영상 | `eval_external.py`, `eval_video.py`, `eval_video_native.py`, `eval_filters.py` | `outputs/eval_external/`, `outputs/eval_video/`, `outputs/eval_video_native/`, `outputs/eval_filters/`, `docs/results_vlm.md` 11절 |
+| 판정 근거 분석 | `cue_analysis.py` | `outputs/cue/`, `docs/results_vlm.md` 10.6절 |
+| 데모 | `explain.py`, `pick_demo.py`, `scripts/demo_sheet.py` | `outputs/demo/` (공개본 `outputs/demo_vetted/`) |
 
 ## 6. 다시 돌려 보기
 
@@ -139,7 +142,7 @@ copy .env.example .env            # HF_TOKEN= 에 본인 토큰 (Treasure 는 �
 docker compose build
 docker compose up -d comfyui      # 생성할 때만
 docker compose run --rm cv bash   # 이후 3절 명령
-# 데모만: (데이터셋의 어댑터를 outputs/train/v7/adapter 에 두고)
+# 데모만: (데이터셋의 어댑터를 outputs/train/v8/adapter 에 두고)
 docker compose run --rm cv python -m src.vlm.explain --images 내사진.jpg 영상.mp4 --render outputs/demo_my
 # 웹 데모: 브라우저에서 http://127.0.0.1:7860 (GPU 약 9GB → 학습·평가와 동시에 띄우지 않는다)
 docker compose up app

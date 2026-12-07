@@ -66,7 +66,9 @@ REGION_WEIGHTS = {"eyes": 0.3, "mouth": 0.3, "hair": 0.2, "background": 0.2}
 EDITORS = {"klein": "FLUX.2-klein 부분편집", "kontext": "FLUX.1-Kontext 부분편집", "qwen": "Qwen-Image-Edit 부분편집"}
 # Qwen-Image-Edit-2509 (fp8 + 4단계 Lightning LoRA, scripts/dl_qwen_edit.sh): 최신 편집 모델 '시험 문제' 전용.
 #   테스트 생성기 Qwen-Image 와 같은 계열이라 학습용으로는 만들지 않는다 (--only-split test 만 허용)
-QWEN = {"unet": "qwen_image_edit_2509_fp8_e4m3fn.safetensors", "lora": "Qwen-Image-Edit-2509-Lightning-4steps-V1.0-bf16.safetensors",
+#   LoRA 는 미리 합친 파일을 쓴다 (src/gen/bake_lora.py, 12/7): 20GB 모델이 VRAM 에 다 안 들어가 일부를 RAM 에 두면
+#   ComfyUI 가 그 부분의 LoRA 를 매 단계 다시 합쳐 장당 9분+ 걸렸음. 합친 결과는 같은 식(W + alpha/rank·up@down, fp8 확률적 반올림)
+QWEN = {"unet": "qwen_image_edit_2509_lightning4_fp8_e4m3fn.safetensors", "lora": None,
         "clip": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "vae": "qwen_image_vae.safetensors",
         "steps": 4, "cfg": 1.0, "shift": 3.0, "sampler": "euler", "scheduler": "simple"}
 # FLUX.1 Kontext [dev] (12B, fp8): 테스트 생성기(FLUX.2 · Qwen-Image · HunyuanImage-3.0 …)와 다른 계열의 편집 모델
@@ -180,10 +182,10 @@ def workflow_kontext(c: dict, img_name: str, mask_name: str, prompt: str, seed: 
 
 def workflow_qwen(c: dict, img_name: str, mask_name: str, prompt: str, seed: int, work: int, out: int, prefix: str) -> dict:
     """원본을 편집 조건(TextEncodeQwenImageEditPlus)으로 주고 마스크 안만 다시 그린 뒤, 마스크 밖은 원본 픽셀 그대로."""
-    return {
+    wf = {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": c["unet"], "weight_dtype": "default"}},
         "2": {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": c["lora"], "strength_model": 1.0}},
-        "31": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["2", 0], "shift": c["shift"]}},
+        "31": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["2", 0] if c["lora"] else ["1", 0], "shift": c["shift"]}},
         "3": {"class_type": "CLIPLoader", "inputs": {"clip_name": c["clip"], "type": "qwen_image"}},
         "8": {"class_type": "VAELoader", "inputs": {"vae_name": c["vae"]}},
         "20": {"class_type": "LoadImage", "inputs": {"image": img_name}},
@@ -207,6 +209,9 @@ def workflow_qwen(c: dict, img_name: str, mask_name: str, prompt: str, seed: int
                                                                 "mask": ["21", 0]}},
         "10": {"class_type": "SaveImage", "inputs": {"images": ["27", 0], "filename_prefix": prefix}},
     }
+    if not c["lora"]:          # LoRA 를 미리 합친 모델이면 LoRA 노드 없이
+        del wf["2"]
+    return wf
 
 
 def norm_bbox(mask: np.ndarray, crop) -> list[int] | None:

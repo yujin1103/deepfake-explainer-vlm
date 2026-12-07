@@ -2,6 +2,7 @@
 
     python scripts/make_release.py                      # 최종 모델 v6 기준
     python scripts/make_release.py --final v7           # v7 을 최종으로 정한 뒤 (v6 어댑터도 같이 넣으려면 --extra-adapters v6)
+    python scripts/make_release.py --final v8 --extra-adapters v7 --keep-generated   # 최종 v8 (12/7), 비교용 v7 어댑터 포함
 
 만드는 것
   release/cv_deepfake_vlm_code.zip   소스코드 = git 에 커밋된 파일 그대로 (git archive HEAD)
@@ -36,7 +37,7 @@ GROUP_DESC = {
     "capstone": ("AI", "이전 프로젝트에서 생성 (SDXL 계열 · FLUX.2-klein, 재사용)", "직접 생성 (미포함)"),
     "h1": ("AI", "일상 인물 사진, 템플릿 프롬프트 (FLUX.2-klein)", "01 zip"),
     "h1c": ("AI", "실제 웹 사진 캡션으로 생성 (FLUX.2-klein)", "02 zip"),
-    "h2": ("AI", "부분 편집 (실제 사진의 눈·입·머리·배경)", "메타데이터만 (03 zip)"),
+    "h2": ("AI", "부분 편집 (실제 사진의 눈·입·머리·배경; v8 은 FLUX.2-klein + FLUX.1 Kontext 보강 포함)", "메타데이터만 (03 zip)"),
     "treasure_train": ("AI", "Treasure 오픈 생성기 7종", "Hugging Face (게이트) → src/data/download_treasure.py"),
     "treasure_prev": ("AI", "구세대 상용 3종 (MJ V6.1 · Seedream 3.0 · sora-image)", "Hugging Face → scripts/dl_v6.sh"),
     "openfake_train_fake": ("AI", "OpenFake core/train 생성기 (테스트와 안 겹치는 것만)", "Hugging Face → scripts/dl_v7.sh"),
@@ -81,7 +82,7 @@ def final_block(tag: str, op: dict, m: dict) -> str:
             f"- 판정 규칙 `configs/operating_point.json`: P(AI) {op['real_below']} 미만 실제 / "
             f"{op['real_below']}~{op['ai_from']} 판단 보류 / {op['ai_from']} 이상 AI. {op['basis']}.\n"
             f"- 테스트 {m['n_test']:,}장 (처음 보는 상용 6종·오픈 4종 포함) JPEG 90: AUC {m['auc']:.3f}, "
-            f"AI 탐지 {100 * m['det']:.0f}% / 실제 오판 {100 * m['fp']:.1f}%.\n"
+            f"AI 탐지 {100 * m['det']:.1f}% / 실제 오판 {100 * m['fp']:.1f}%.\n"
             f"  보정앱 편집 실제 사진 오판 {100 * m['pe_fp']:.1f}% (보류 {100 * m['pe_hold']:.1f}%){beauty}.")
 
 
@@ -114,7 +115,7 @@ def dataset_readme(tag: str, op: dict, m: dict, extra: list[str]) -> str:
 |---|---|---|
 | 01_generated_h1_template.zip | 일상 인물 사진 (템플릿 프롬프트). klein/ 800장(학습), zimage/ 250장(테스트) + meta.jsonl | 전부 AI 로 만든 가상 인물. 프롬프트·seed·설정이 meta.jsonl 에 |
 | 02_generated_h1c_caption.zip | 실제 웹 사진 캡션으로 만든 fake. klein/ 1,800장, zimage/ 150장 + meta.jsonl | 가상 인물 |
-| 03_h2_partial_edit_meta.zip | 부분 편집 700건의 메타데이터 (부위, 편집 지시문, 정답 bbox, seed) | 원본이 실존 인물 사진이라 이미지는 공개하지 않음 |
+| 03_h2_partial_edit_meta.zip | 부분 편집 메타데이터 (부위, 편집 지시문, 정답 bbox, seed): h2 700 · h2b 400 · h2k 400 (학습용) + 시험 h2k_test 150 · h2q_test 150 (Kontext · Qwen-Image-Edit, 학습 X) | 원본이 실존 인물 사진이라 이미지는 공개하지 않음 |
 | 04_manifests_labels.zip | 학습·테스트 분할 (pool_{tag}.csv), teacher 체크리스트 라벨·통계, {tag} 학습 표본, 판정 규칙 | |
 | 05_model_{tag}_adapter.zip | 최종 모델 {tag} 의 LoRA 어댑터 + 학습 설정·로그{extra_txt} | Qwen/Qwen3-VL-8B-Instruct 위에 얹어 사용 |
 | 06_eval_results.zip | {tag} 평가 예측값(조건별 P(AI)), AUC, 뷰티앱·필터·외부·동영상 평가 결과 | 슬라이드 수치의 원자료 |
@@ -124,6 +125,7 @@ def dataset_readme(tag: str, op: dict, m: dict, extra: list[str]) -> str:
 
 테스트에 쓴 생성기(상용 6종·오픈 4종·Z-Image)는 어느 버전에서도 학습에 넣지 않았다.
 OpenFake 학습 데이터는 우리 테스트 생성기·2026 최신 테스트 생성기·OpenFake core/test 생성기를 다운로드 단계에서 뺐다 (scripts/dl_v7.sh).
+부분 편집 시험 세트(h2k_test · h2q_test)는 테스트 분할 원본으로만 만들었고 학습에 넣지 않았다. Qwen-Image-Edit 는 시험 전용이다.
 
 ## 들어 있지 않은 것 (출처에서 직접 받기, 코드에 다운로드 스크립트 있음)
 | 데이터 | 받는 곳 | 스크립트 |
@@ -155,6 +157,10 @@ def files(pairs: list[tuple[str, str]]) -> list[tuple[Path, str]]:
     return [(ROOT / s, a) for s, a in pairs if (ROOT / s).exists()]
 
 
+# 평가 요약을 모으는 폴더 (eval_h2_extra: 부분 편집 시험, eval_video_native: 동영상 그대로, cue: 판정 근거 분석)
+SUMMARY_DIRS = ("eval_beauty", "eval_filters", "eval_external", "eval_video", "eval_h2_extra", "eval_video_native", "cue")
+
+
 def summaries(tag: str) -> None:
     out = ROOT / "outputs" / "summaries"
     if out.exists():
@@ -168,10 +174,14 @@ def summaries(tag: str) -> None:
              (f"outputs/train/{tag}/log.jsonl", f"train_{tag}_log.jsonl"),
              (f"outputs/train/{tag}/val.json", f"train_{tag}_val.json"),
              ("outputs/eval/compare_v6b_v7b.md", "compare_v6b_v7b.md"),        # #68: 같은 규칙의 문턱으로 v6·v7 비교
+             ("outputs/eval/compare_v7b_v8b.md", "compare_v7b_v8b.md"),        # v7·v8 각자 문턱 비교
              ("configs/operating_point_v6.json", "operating_point_v6.json"),
              ("configs/operating_point_v6b.json", "operating_point_v6b.json"),
-             ("configs/operating_point_v7.json", "operating_point_v7.json")]
-    for d in ("eval_beauty", "eval_filters", "eval_external", "eval_video"):
+             ("configs/operating_point_v7.json", "operating_point_v7.json"),
+             ("configs/operating_point_v7b.json", "operating_point_v7b.json"),
+             ("configs/operating_point_v8b.json", "operating_point_v8b.json"),
+             ("configs/operating_point_v8_bug.json", "operating_point_v8_bug.json")]   # #71 버그판 (비교용)
+    for d in SUMMARY_DIRS:
         for f in sorted((ROOT / "outputs" / d).glob("*/summary.md")):
             pairs.append((str(f.relative_to(ROOT)), f"{d.replace('eval_', '')}_{f.parent.name}.md"))
     for f in ("outputs/eval_beauty/v6/beauty_before_after_virtual.jpg", "outputs/eval_filters/v6/filters_virtual.jpg"):
@@ -225,15 +235,16 @@ def main() -> None:
 
     GEN = ("01_generated_h1_template.zip", "02_generated_h1c_caption.zip", "03_h2_partial_edit_meta.zip")
     if DS.exists() and args.keep_generated:
-        for f in DS.iterdir():                       # 01~03 은 남기고 나머지(README·04~06·이전 버전 05)만 지움
-            if f.name not in GEN:
+        for f in DS.iterdir():                       # 큰 01~02 는 남기고 나머지(README·03~06·이전 버전 05)만 지움
+            if f.name not in GEN[:2]:
                 f.unlink()
     elif DS.exists():
         shutil.rmtree(DS)
     DS.mkdir(parents=True, exist_ok=True)
     (DS / "README_DATASET.md").write_text(dataset_readme(tag, op, m, args.extra_adapters), encoding="utf-8")
     for name, items in ((GEN[0], lambda: tree("data/generated/h1", "h1")), (GEN[1], lambda: tree("data/generated/h1c", "h1c")),
-                        (GEN[2], lambda: files([("data/generated/h2/meta.jsonl", "h2/meta.jsonl")]))):
+                        (GEN[2], lambda: files([(f"data/generated/{d}/meta.jsonl", f"{d}/meta.jsonl")      # 메타만 (작음, 매번 다시)
+                                                for d in ("h2", "h2b", "h2k", "h2k_test", "h2q_test")]))):
         if args.keep_generated and (DS / name).exists():
             print(f"{name}: 그대로 둠 (--keep-generated)")
             continue
@@ -253,11 +264,12 @@ def main() -> None:
     zip_dir(DS / f"05_model_{tag}_adapter.zip", model)
     ev = files([(f"outputs/eval/{tag}/{n}", f"eval/{tag}/{n}") for n in
                 ("predictions.csv", "auc.csv", "band_scores.csv", "metrics.json", "summary_sets.csv", "explanations.jsonl")])
-    for d in ("eval_beauty", "eval_filters", "eval_external", "eval_video"):
+    for d in SUMMARY_DIRS:
         if (ROOT / "outputs" / d).exists():
             ev += [(f, f.relative_to(ROOT / "outputs").as_posix()) for f in sorted((ROOT / "outputs" / d).rglob("*"))
                    if f.is_file() and f.suffix in (".csv", ".md", ".json", ".jpg")
-                   and not ("df26" in f.as_posix().lower() and f.name != "summary.md")]   # DF26 라이선스: 재배포 금지 -> 집계만
+                   and not ("df26" in f.as_posix().lower() and f.name != "summary.md")   # DF26 라이선스: 재배포 금지 -> 집계만
+                   and not (d in ("cue", "eval_h2_extra") and f.suffix == ".jpg")]     # 실존 인물 원본의 편집본 그림은 공개 안 함
     zip_dir(DS / "06_eval_results.zip", ev)
 
 
