@@ -153,6 +153,9 @@ def main() -> None:
             res["주의"] = "확신이 낮아 판정을 보류함. 아래 설명은 참고용"
         if not args.no_explain:
             res["설명"] = explain(model, proc, v)
+            said = res["설명"].get("판정")
+            if res["판정"] != "판단 보류" and said and said != res["판정"]:   # 0.5 근처에서 드물게 엇갈림
+                res["주의"] = f"설명 속 판정('{said}')이 점수 판정과 달라 설명은 참고용"
         print(json.dumps(res, ensure_ascii=False, indent=1))
 
 
