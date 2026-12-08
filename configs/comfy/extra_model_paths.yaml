@@ -1,9 +1,0 @@
-# Forge 에 이미 받아 둔 모델을 그대로 재사용 (재다운로드 안 함, 읽기 전용 마운트)
-forge:
-  base_path: /forge_models
-  checkpoints: Stable-diffusion
-  diffusion_models: Stable-diffusion
-  text_encoders: text_encoder
-  clip: text_encoder
-  vae: VAE
-  loras: Lora

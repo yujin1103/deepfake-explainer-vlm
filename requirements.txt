@@ -1,0 +1,12 @@
+# 확인한 환경: Python 3.11, torch 2.7.1 + CUDA 12.8 (pytorch/pytorch:2.7.1-cuda12.8-cudnn9-runtime)
+# torch·torchvision 은 https://pytorch.org 에서 CUDA 버전에 맞게 먼저 설치
+torch==2.7.1
+torchvision==0.22.1
+transformers==4.57.1
+peft>=0.17.0
+accelerate>=1.10.0
+bitsandbytes>=0.46.0
+pillow>=10.0
+numpy<2.3
+# 얼굴 검출 facenet-pytorch 는 따로: pip install --no-deps facenet-pytorch==2.6.0
+#   (그냥 설치하면 torch 를 2.2 로 내려 버림)
